@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Button — The Black Cathedral — Lucifer Mobile</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#09090C',
+        'on-background': '#EDE8DF',
+        'surface': '#121216',
+        'on-surface': '#EDE8DF',
+        'surface-container-lowest': '#0E0E12',
+        'surface-container-low': '#17171C',
+        'surface-container': '#1C1C22',
+        'surface-container-high': '#25252D',
+        'surface-variant': '#2A2418',
+        'on-surface-variant': '#B8B2A6',
+        'primary': '#C9A449',
+        'on-primary': '#1A1405',
+        'primary-container': '#9E7F34',
+        'on-primary-container': '#1D1B18',
+        'secondary': '#6E1D2B',
+        'on-secondary': '#F5E6E8',
+        'error': '#B8293D',
+        'on-error': '#FFF5F6',
+        'error-container': '#7A1624',
+        'on-error-container': '#FFDADB',
+        'success': '#5E9E78',
+        'on-success': '#091A10',
+        'outline': '#8A8478',
+        'outline-variant': '#3A352A',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel"', 'sans-serif'],
+        'headline': ['"Cinzel"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '1.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '1px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0.75px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'celestial-align': '420ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'celestial-align': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+        'celestial-align': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body p-8 max-w-5xl mx-auto">
+
+  <header class="mb-12 border-b border-outline-variant pb-6">
+    <h1 class="font-headline text-headline-lg text-primary mb-2">Button</h1>
+    <p class="text-body-md text-on-surface-variant">
+      Interactive action triggers for Lucifer Mobile. Aged gold marks primary command execution; obsidian glass serves secondary actions; crimson isolates consequential or destructive operations.
+    </p>
+  </header>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">primary</h2>
+    <p class="text-body-sm text-on-surface-variant mb-6">
+      Use for the single highest-emphasis action on a screen, such as initiating a workflow or confirming an intelligence directive.
+    </p>
+    <div class="flex flex-wrap items-end gap-6">
+      <div class="flex flex-col items-start gap-2">
+        <span class="text-label-sm text-outline">Default</span>
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center min-h-[44px] px-gutter-xl py-gutter-md rounded bg-primary text-on-primary border border-primary-container hover:bg-primary-container active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-all duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Execute Directive</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-start gap-2">
+        <span class="text-label-sm text-outline">Disabled</span>
+        <!-- COMPONENT: button-primary-disabled -->
+        <button data-component-id="button-primary-disabled" data-component-type="button" data-component-variant="primary" type="button" disabled class="inline-flex items-center justify-center min-h-[44px] px-gutter-xl py-gutter-md rounded bg-surface-container-high text-outline border border-outline-variant opacity-50 cursor-not-allowed">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Unavailable</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">secondary &amp; tertiary</h2>
+    <p class="text-body-sm text-on-surface-variant mb-6">
+      Use secondary obsidian-glass buttons for supporting actions alongside a primary trigger, and tertiary ghost buttons for low-emphasis navigation or dismissal.
+    </p>
+    <div class="flex flex-wrap items-end gap-6">
+      <div class="flex flex-col items-start gap-2">
+        <span class="text-label-sm text-outline">Secondary</span>
+        <!-- COMPONENT: button-secondary -->
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center min-h-[44px] px-gutter-lg py-gutter-md rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary-container hover:bg-surface-variant active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Inspect Trace</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-start gap-2">
+        <span class="text-label-sm text-outline">Tertiary</span>
+        <!-- COMPONENT: button-tertiary -->
+        <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center min-h-[44px] px-gutter-lg py-gutter-md rounded bg-transparent text-primary hover:bg-surface-container-low active:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Dismiss</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">destructive</h2>
+    <p class="text-body-sm text-on-surface-variant mb-6">
+      Reserved strictly for dangerous, privileged, or irreversible operations such as revoking keys, wiping memory, or terminating active agents.
+    </p>
+    <div class="flex flex-wrap items-end gap-6">
+      <div class="flex flex-col items-start gap-2">
+        <span class="text-label-sm text-outline">Crimson Alert</span>
+        <!-- COMPONENT: button-destructive -->
+        <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center min-h-[44px] px-gutter-xl py-gutter-md rounded bg-error-container text-on-error-container border border-error hover:bg-secondary active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error transition-all duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Terminate Agent</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">icon</h2>
+    <p class="text-body-sm text-on-surface-variant mb-6">
+      Compact 44px touch-target icon controls for toolbars, modal headers, and inline panel actions. Always paired with an explicit aria-label.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: button-icon -->
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Close panel" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:text-primary hover:border-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">with-icon</h2>
+    <p class="text-body-sm text-on-surface-variant mb-6">
+      Action trigger with a leading symbol to reinforce capability category or system action.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: button-with-icon -->
+      <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-md rounded bg-surface-container-high text-primary border border-primary-container hover:bg-surface-variant active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">terminal</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Open Terminal</span>
+      </button>
+    </div>
+  </section>
+
+
+
+</body></html>

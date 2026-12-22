@@ -1,0 +1,86 @@
+# LiteLLM router config template — Black Cathedral / Lucifer Mobile
+#
+# TEMPLATE ONLY. No key values live in this repo, ever. Every credential is
+# read from the environment of the machine running the proxy:
+#   export NVIDIA_API_KEY_JACOBSEE10=...   # Jacob's jacobsee10 pool
+#   export NVIDIA_API_KEY_JAKESDEV1991=... # Jacob's jakesdev1991 pool
+#   export NVIDIA_API_KEY_AMANDA=...       # Amanda's pool (separate accounting)
+#   export LITELLM_MASTER_KEY=...          # the proxy key the app presents
+#
+# Key pools are kept as DISTINCT deployments on purpose: they are accounted
+# separately and must never be silently substituted for one another. The
+# app talks to one proxy URL with one proxy key (Settings -> LiteLLM proxy);
+# which pool answers is a routing decision made here, in the open.
+#
+# Localhost-only assumption: bind the proxy to 127.0.0.1 (Termux on the
+# phone, or a host Jacob controls reached over his own tunnel). Do not
+# expose this proxy to a network you do not control; it holds provider keys.
+#
+# Metering: LiteLLM usage tracking must stay ON. No lane runs on a metered
+# or free-quota key without counting and a hard stop (max_budget below is a
+# placeholder ceiling to set per pool, not a verified allowance).
+
+model_list:
+  # --- The app's proven phone models (see NemotronClient MODEL_CHAIN) ---
+  # model_name matches the id the app already sends, so routing through
+  # the proxy needs no app-side model rename.
+  - model_name: nvidia/nemotron-3-ultra
+    litellm_params:
+      model: nvidia_nim/nvidia/nemotron-3-ultra
+      api_key: os.environ/NVIDIA_API_KEY_JACOBSEE10
+  - model_name: nvidia/nemotron-3-ultra
+    litellm_params:
+      model: nvidia_nim/nvidia/nemotron-3-ultra
+      api_key: os.environ/NVIDIA_API_KEY_JAKESDEV1991
+  - model_name: nvidia/llama-3.1-nemotron-70b-instruct
+    litellm_params:
+      model: nvidia_nim/nvidia/llama-3.1-nemotron-70b-instruct
+      api_key: os.environ/NVIDIA_API_KEY_JACOBSEE10
+  # Vision path used by chatWithImage (heartbeat camera still).
+  - model_name: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+    litellm_params:
+      model: nvidia_nim/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+      api_key: os.environ/NVIDIA_API_KEY_JACOBSEE10
+
+  # --- Tournament / council models named in Jacob's key pools ---
+  # Model ids below are as labeled in the pools; each is UNVERIFIED through
+  # this proxy until probed. Inkling 2 Mini returned malformed output and
+  # Nemotron Bolt timed out in 2026-12-22 probes: stored, not proven.
+  - model_name: council-super-vl-120b
+    litellm_params:
+      model: nvidia_nim/nvidia/nemotron-3.5-super-vl-120b  # UNVERIFIED id spelling
+      api_key: os.environ/NVIDIA_API_KEY_JACOBSEE10
+  - model_name: council-super-vl-120b-amanda
+    litellm_params:
+      model: nvidia_nim/nvidia/nemotron-3.5-super-vl-120b  # UNVERIFIED id spelling
+      api_key: os.environ/NVIDIA_API_KEY_AMANDA
+  - model_name: fast-qwen-35b
+    litellm_params:
+      model: nvidia_nim/qwen/qwen3.5-35b  # UNVERIFIED id spelling
+      api_key: os.environ/NVIDIA_API_KEY_JACOBSEE10
+  - model_name: fast-laguna-xs
+    litellm_params:
+      model: nvidia_nim/laguna-xs  # UNVERIFIED id spelling
+      api_key: os.environ/NVIDIA_API_KEY_JACOBSEE10
+  - model_name: fast-lightning-30b
+    litellm_params:
+      model: nvidia_nim/nvidia/nemotron-lightning-30b  # UNVERIFIED id spelling
+      api_key: os.environ/NVIDIA_API_KEY_JACOBSEE10
+
+router_settings:
+  routing_strategy: simple-shuffle
+  # Fail loudly, never silently: the app reports a dead proxy as a dead
+  # proxy, and the router must not paper over a dead pool by spending
+  # another pool's quota without that being a deliberate config choice.
+  num_retries: 1
+  timeout: 120
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  # Placeholder hard-stop ceiling; set per pool from real allowances.
+  max_budget: 5.0
+  budget_duration: 1d
+
+litellm_settings:
+  drop_params: true
+  set_verbose: false
