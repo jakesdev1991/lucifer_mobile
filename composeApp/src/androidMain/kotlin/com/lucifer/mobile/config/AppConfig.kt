@@ -43,6 +43,8 @@ object AppConfig {
     const val MEMORY_MCP_URL = "config/drive_memory_mcp_url.txt"
     const val LEAN_AUDIT_MCP_URL = "config/lean_audit_mcp_url.txt"
     const val LLM_MODEL = "config/llm_model.txt"
+    const val LITELLM_BASE_URL = "config/litellm_base_url.txt"
+    const val LITELLM_MODEL = "config/litellm_model.txt"
     const val SKILL_SYNTH_ENABLED = "config/skill_synth_enabled.txt"
     const val EGRESS_TRANSPORT = "config/egress_transport.txt"
     const val EGRESS_PROXY = "config/egress_proxy.txt"
@@ -53,6 +55,7 @@ object AppConfig {
     const val LEAN_AUDIT_MCP_TOKEN = "config/lean_audit_mcp_token.txt"
     const val VM_SSH_PASSWORD = "config/vm_ssh_password.txt"
     const val NVIDIA_KEY = "config/nvidia_key.txt"
+    const val LITELLM_KEY = "config/litellm_key.txt"
 
     fun file(context: Context, key: String): File = File(context.filesDir, key)
 

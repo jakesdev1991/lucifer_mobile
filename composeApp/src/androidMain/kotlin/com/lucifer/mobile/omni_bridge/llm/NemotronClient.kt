@@ -32,6 +32,9 @@ class NemotronClient(private val context: Context) {
     companion object {
         private const val TAG = "NemotronClient"
         private const val BASE_URL = "https://integrate.api.nvidia.com/v1/chat/completions"
+
+        /** Default LiteLLM proxy model alias when the user has not set one. */
+        private const val DEFAULT_PROXY_MODEL = "lucifer"
         private const val VISION_MODEL = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
         private const val MAX_IMAGE_BYTES = 2 * 1024 * 1024
 
@@ -77,9 +80,20 @@ class NemotronClient(private val context: Context) {
          */
         userInitiated: Boolean = true
     ): String {
+        val proxy = litellmProxy()
+        if (proxy != null) {
+            try {
+                val prepared = prepareMessages(messages)
+                return callProxy(proxy, prepared, maxTokens, temperature, requestTimeoutMs, userInitiated)
+            } catch (e: Exception) {
+                Log.w(TAG, "LiteLLM proxy route failed, falling back to direct NVIDIA: ${e.message}")
+            }
+        }
+
         val keys = keyPool()
         if (keys.isEmpty()) {
-            return "[LLM] No NVIDIA API keys configured."
+            return if (proxy != null) "[LLM] LiteLLM proxy route failed and no NVIDIA API keys configured for fallback."
+                else "[LLM] No NVIDIA API keys configured."
         }
 
         // Ask the egress guard before anything is prepared or sent. This is the only route that
@@ -259,6 +273,90 @@ class NemotronClient(private val context: Context) {
     }
 
     /** The only credential source is the user's encrypted Settings value. */
+    /**
+     * Optional LiteLLM proxy route. When `config/litellm_base_url.txt` is set the app prefers the
+     * proxy (one OpenAI-compatible endpoint fanning out to whatever the proxy is configured with)
+     * and falls back to the direct NVIDIA chain only if the proxy call fails.
+     *
+     * Config files:
+     *   config/litellm_base_url.txt  e.g. http://192.168.1.50:4000  (or an https LiteLLM host)
+     *   config/litellm_model.txt     model alias on the proxy; defaults to "lucifer"
+     *   config/litellm_key.txt       optional proxy master/virtual key (encrypted via SecretStore)
+     */
+    private data class LitellmProxy(val endpoint: String, val model: String, val key: String?)
+
+    private fun litellmProxy(): LitellmProxy? {
+        val base = AppConfig.readText(context, AppConfig.LITELLM_BASE_URL) ?: return null
+        var b = base.trim().trimEnd('/')
+        val endpoint = when {
+            b.endsWith("/chat/completions") -> b
+            b.endsWith("/v1") -> "$b/chat/completions"
+            else -> "$b/v1/chat/completions"
+        }
+        val model = AppConfig.readText(context, AppConfig.LITELLM_MODEL) ?: DEFAULT_PROXY_MODEL
+        val key = SecretStore.read(context, AppConfig.LITELLM_KEY)?.trim()?.takeIf { it.isNotEmpty() }
+        return LitellmProxy(endpoint, model, key)
+    }
+
+    private fun callProxy(
+        proxy: LitellmProxy,
+        messages: List<Pair<String, String>>,
+        maxTokens: Int,
+        temperature: Double,
+        requestTimeoutMs: Int,
+        userInitiated: Boolean
+    ): String {
+        val clearance = NetworkGuard.authorize(proxy.endpoint, userInitiated, expected = EgressClass.MODEL)
+        if (clearance.blocked) throw RuntimeException(NetworkGuard.refusalMessage(clearance, "the LiteLLM proxy call"))
+        val headers = buildMap {
+            put("Content-Type", "application/json")
+            put("Accept", "application/json")
+            proxy.key?.let { put("Authorization", "Bearer $it") }
+        }
+        val body = JSONObject().apply {
+            put("model", proxy.model)
+            put("max_tokens", maxTokens)
+            put("temperature", temperature)
+            put("messages", JSONArray().apply {
+                messages.forEach { (role, content) ->
+                    put(JSONObject().put("role", role).put("content", content))
+                }
+            })
+        }
+        val reply = EgressHttp.exchange(
+            EgressHttp.Request(
+                url = proxy.endpoint,
+                userInitiated = userInitiated,
+                expected = EgressClass.MODEL,
+                method = "POST",
+                headers = headers,
+                body = body.toString().toByteArray(Charsets.UTF_8),
+                connectTimeoutMs = requestTimeoutMs.coerceAtMost(15_000),
+                readTimeoutMs = requestTimeoutMs,
+                decision = clearance
+            )
+        )
+        if (reply.status == 0) throw RuntimeException(reply.refusal("the LiteLLM proxy call"))
+        return when (reply.status) {
+            200 -> parseContent(reply.text())
+            401, 403 -> throw LlmAuthException("proxy HTTP ${reply.status}")
+            404 -> throw LlmGoneException("proxy HTTP 404 model '${proxy.model}' not found")
+            429 -> throw LlmAuthException("proxy HTTP 429 rate-limited")
+            else -> throw RuntimeException("proxy HTTP ${reply.status}")
+        }
+    }
+
+    /** Clear or set the LiteLLM proxy settings. Blank base URL disables the proxy route. */
+    fun saveLitellmProxy(baseUrl: String, model: String, key: String?): Boolean {
+        AppConfig.write(context, AppConfig.LITELLM_BASE_URL, baseUrl)
+        AppConfig.write(context, AppConfig.LITELLM_MODEL, model)
+        if (key != null) {
+            if (key.isBlank()) SecretStore.delete(context, AppConfig.LITELLM_KEY)
+            else SecretStore.write(context, AppConfig.LITELLM_KEY, key.trim())
+        }
+        return true
+    }
+
     private fun keyPool(): List<String> =
         SecretStore.read(context, KEY_FILE)?.let { RuntimeKeys.parse(it) } ?: emptyList()
 
