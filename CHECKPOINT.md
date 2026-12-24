@@ -3,3 +3,5 @@ Unit 1 DONE: state verified. ~/lucifer_mobile was on main, 11 behind origin/main
 Unit 2 pending: Black Cathedral tokens, additive only.
 - Unit 2 DONE: BlackCathedral.kt additive tokens (marble/brass/filigree/hairline/glass/halo/cuts/motion); compileDebugKotlin PASS; local.properties sdk.dir fixed to ~/android-sdk (was stale android-build-tools path).
 - Unit 3 next: per UI_DESIGN.md next section (3.4 geometry / reusable sigil divider or per spec order).
+- Unit 3 DONE: SigilDivider.kt (hairline + eight-point star mark, gilded default, crimson for live seams); compileDebugKotlin PASS.
+- Unit 4 next: next spec section — 3.5 motion tokens/reduced-motion hook or 4.x navigation per UI_DESIGN.md order.
