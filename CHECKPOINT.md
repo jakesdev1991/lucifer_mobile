@@ -6,3 +6,5 @@ Unit 2 pending: Black Cathedral tokens, additive only.
 - Unit 3 DONE: SigilDivider.kt (hairline + eight-point star mark, gilded default, crimson for live seams); compileDebugKotlin PASS.
 - Unit 4 next: next spec section — 3.5 motion tokens/reduced-motion hook or 4.x navigation per UI_DESIGN.md order.
 - Unit 4 DONE: LiteLLM proxy route — config/litellm_base_url.txt + litellm_model.txt (default alias "lucifer") + encrypted litellm_key.txt; proxy-first with silent fallback to direct NVIDIA chain; egress-guarded (LOCAL allowed offline, MODEL expected); compileDebugKotlin PASS. NOT wired into Settings UI yet; vision path still direct NVIDIA.
+- Unit 5 DONE (spec Unit 4): Motion.kt — CathedralMotion duration/easing tokens, LocalReducedMotion + rememberReducedMotion (system ANIMATOR_DURATION_SCALE), ReducedMotionProvider; compileDebugKotlin PASS. Numbering note: LiteLLM work was logged as "Unit 4" earlier.
+- Unit 6 next: UI_DESIGN.md section 4 (Information architecture) review or wire CathedralMotion into MainActivity root.
