@@ -2,8 +2,10 @@ package com.lucifer.mobile.ui.components
 
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -40,7 +42,11 @@ import com.lucifer.mobile.browser.BrowserPolicy
 import com.lucifer.mobile.browser.InteractiveBrowser
 import com.lucifer.mobile.data.browser.LuciferBrowser
 import com.lucifer.mobile.privacy.TorRuntime
+import com.lucifer.mobile.ui.effects.SigilRule
+import com.lucifer.mobile.ui.effects.cathedralBackdrop
+import com.lucifer.mobile.ui.theme.BlackCathedral
 import com.lucifer.mobile.ui.theme.Morningstar
+import com.lucifer.mobile.ui.theme.ShardShape
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -98,7 +104,7 @@ fun BrowserControlPanel(
     DisposableEffect(Unit) { onDispose { interactive.destroy() } }
 
     Column(
-        modifier = modifier.fillMaxSize().padding(16.dp),
+        modifier = modifier.fillMaxSize().cathedralBackdrop().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row(
@@ -106,14 +112,28 @@ fun BrowserControlPanel(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(if (interactiveOn) "INTERACTIVE WEB" else "READ-ONLY WEB", color = Morningstar.Gilded)
+            Text("BROWSER", style = Morningstar.overline(11).copy(color = Morningstar.Gilded))
+            Text("THE WINDOW", style = Morningstar.overline(8).copy(color = Morningstar.Smoke))
+        }
+        SigilRule()
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                if (interactiveOn) "INTERACTIVE WEB" else "READ-ONLY WEB",
+                style = Morningstar.overline(10).copy(color = Morningstar.Bone)
+            )
             Text(
                 text = if (interactiveOn) "READ-ONLY" else "INTERACTIVE",
                 color = Morningstar.Ash,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
-                    .background(Morningstar.GlassRaised, RoundedCornerShape(6.dp))
+                    .clip(ShardShape(BlackCathedral.ChipCut))
+                    .background(BlackCathedral.GlassMid)
+                    .border(1.dp, BlackCathedral.HairlineGilded, ShardShape(BlackCathedral.ChipCut))
                     .padding(horizontal = 10.dp, vertical = 6.dp)
                     .clickable(interactionSource = MutableInteractionSource(), indication = null) {
                         if (!interactiveOn && availability.refused) {

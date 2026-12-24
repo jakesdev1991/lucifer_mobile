@@ -5,8 +5,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
@@ -35,7 +39,12 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lucifer.mobile.ui.effects.SigilRule
+import com.lucifer.mobile.ui.effects.cathedralBackdrop
+import com.lucifer.mobile.ui.effects.shardWell
+import com.lucifer.mobile.ui.theme.BlackCathedral
 import com.lucifer.mobile.ui.theme.Morningstar
+import com.lucifer.mobile.ui.theme.ShardShape
 
 @Composable
 fun AnimatedTerminal(
@@ -60,23 +69,49 @@ fun AnimatedTerminal(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Morningstar.Void)
+            .cathedralBackdrop()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("TERMINAL", style = Morningstar.overline(11).copy(color = Morningstar.Gilded))
+            Text("AS THE ANVIL", style = Morningstar.overline(8).copy(color = Morningstar.Smoke))
+        }
+        SigilRule()
+        Spacer(modifier = Modifier.height(2.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             listOf("LOCAL", "TERMUX", "VM", "SHIZUKU").forEachIndexed { idx, label ->
                 val isSelected = target == idx
+                val chipShape = ShardShape(BlackCathedral.ChipCut)
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .height(36.dp)
+                        .clip(chipShape)
                         .background(
-                            if (isSelected) Morningstar.Blood else Morningstar.Glass,
-                            RoundedCornerShape(8.dp)
+                            if (isSelected) {
+                                Brush.verticalGradient(
+                                    0f to Color(0xFF3A0D12),
+                                    1f to Morningstar.Blood
+                                )
+                            } else {
+                                Brush.verticalGradient(
+                                    0f to BlackCathedral.GlassMid,
+                                    1f to BlackCathedral.GlassLow
+                                )
+                            }
+                        )
+                        .border(
+                            1.dp,
+                            if (isSelected) BlackCathedral.HairlineGilded else BlackCathedral.Hairline,
+                            chipShape
                         )
                         .clickable { onTargetSelected(idx) },
                     contentAlignment = Alignment.Center
@@ -139,10 +174,15 @@ fun AnimatedTerminal(
             ) { Text("OPEN ANDROID LINUX + CHAT", color = Morningstar.Success, fontSize = 10.sp, fontFamily = Morningstar.Body, fontWeight = FontWeight.Bold) }
         }
 
-        LazyColumn(
+        Box(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .shardWell(ShardShape(BlackCathedral.PanelCut))
+                .padding(horizontal = 10.dp, vertical = 8.dp)
+        ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(2.dp),
             contentPadding = PaddingValues(0.dp)
         ) {
@@ -163,6 +203,7 @@ fun AnimatedTerminal(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+        }
         }
 
         if (isProcessing) {

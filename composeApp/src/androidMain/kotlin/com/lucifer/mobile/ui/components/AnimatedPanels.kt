@@ -55,7 +55,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lucifer.mobile.skills.ReferenceSkill
 import com.lucifer.mobile.skills.SkillLibrary
+import com.lucifer.mobile.ui.effects.SigilRule
+import com.lucifer.mobile.ui.effects.cathedralBackdrop
+import com.lucifer.mobile.ui.effects.glassSurface
+import com.lucifer.mobile.ui.theme.BlackCathedral
 import com.lucifer.mobile.ui.theme.Morningstar
+import com.lucifer.mobile.ui.theme.shard
 
 data class MemoryItem(
     val id: String,
@@ -77,10 +82,19 @@ fun AnimatedMemoryPanel(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Morningstar.Void)
+            .cathedralBackdrop()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text("MEMORY", style = Morningstar.overline(11).copy(color = Morningstar.Gilded))
+            Text("THE ARCHIVE", style = Morningstar.overline(8).copy(color = Morningstar.Smoke))
+        }
+        SigilRule()
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -137,18 +151,13 @@ fun MemoryCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
-    Card(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .clickable { onClick() },
-        colors = CardDefaults.cardColors(
-            containerColor = Morningstar.Glass,
-            contentColor = Morningstar.Bone
-        ),
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, Morningstar.Blood.copy(alpha = 0.2f))
+            .glassSurface(shape = shard(12.dp), accent = BlackCathedral.HairlineGilded)
+            .clickable { onClick() }
+            .padding(16.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -173,7 +182,6 @@ fun MemoryCard(
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )
-        }
     }
 }
 

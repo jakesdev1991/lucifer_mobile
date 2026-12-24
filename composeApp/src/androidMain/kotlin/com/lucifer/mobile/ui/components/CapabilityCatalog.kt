@@ -10,10 +10,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lucifer.mobile.ui.effects.SigilRule
+import com.lucifer.mobile.ui.effects.cathedralBackdrop
+import com.lucifer.mobile.ui.effects.glassSurface
+import com.lucifer.mobile.ui.theme.BlackCathedral
 import com.lucifer.mobile.ui.theme.Morningstar
+import com.lucifer.mobile.ui.theme.shard
 
 /**
  * Capability catalog: every capability the app exposes, grouped by user intent
@@ -92,30 +98,57 @@ private val CATALOG: List<CatalogGroup> = listOf(
 fun CapabilityCatalog(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
+            .cathedralBackdrop()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text("CAPABILITY CATALOG", color = Morningstar.Gilded, fontSize = 13.sp, letterSpacing = 2.sp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("CAPABILITY CATALOG", style = Morningstar.overline(11).copy(color = Morningstar.Gilded))
+            Text("THE INDEX", style = Morningstar.overline(8).copy(color = Morningstar.Smoke))
+        }
+        SigilRule()
         Text(
             "State labels are UNVERIFIED until each capability reports live state. Nothing here is executable from this screen.",
             color = Morningstar.GildedDim,
             fontSize = 11.sp
         )
         CATALOG.forEach { group ->
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(group.intent, color = Morningstar.Gilded, fontSize = 12.sp, letterSpacing = 2.sp)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .glassSurface(shape = shard(BlackCathedral.PanelCut), accent = BlackCathedral.HairlineGilded)
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    group.intent,
+                    style = Morningstar.overline(11).copy(color = Morningstar.Gilded, letterSpacing = 3.sp)
+                )
+                SigilRule(color = BlackCathedral.HairlineGilded)
                 group.entries.forEach { entry ->
                     Column(
                         Modifier
                             .fillMaxWidth()
                             .padding(vertical = 2.dp)
                     ) {
-                        Row(Modifier.fillMaxWidth()) {
-                            Text(entry.name, color = Morningstar.Bone, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                            Text("UNVERIFIED", color = Morningstar.GildedDim, fontSize = 10.sp)
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                entry.name,
+                                color = Morningstar.Bone,
+                                fontSize = 13.sp,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                "UNVERIFIED",
+                                style = Morningstar.overline(7).copy(color = Morningstar.GildedDim)
+                            )
                         }
-                        Text(entry.description, color = Morningstar.GildedDim, fontSize = 11.sp)
+                        Text(entry.description, color = Morningstar.Ash, fontSize = 11.sp)
                     }
                 }
             }
