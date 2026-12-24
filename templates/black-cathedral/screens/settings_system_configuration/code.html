@@ -1,0 +1,206 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — System Configuration — Lucifer Mobile</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#09090C',
+        'on-background': '#EDE8DF',
+        'surface': '#121216',
+        'on-surface': '#EDE8DF',
+        'surface-container-lowest': '#0E0E12',
+        'surface-container-low': '#17171C',
+        'surface-container': '#1C1C22',
+        'surface-container-high': '#25252D',
+        'surface-variant': '#2A2418',
+        'on-surface-variant': '#B8B2A6',
+        'primary': '#C9A449',
+        'on-primary': '#1A1405',
+        'primary-container': '#9E7F34',
+        'on-primary-container': '#1D1B18',
+        'secondary': '#6E1D2B',
+        'on-secondary': '#F5E6E8',
+        'error': '#B8293D',
+        'on-error': '#FFF5F6',
+        'error-container': '#7A1624',
+        'on-error-container': '#FFDADB',
+        'success': '#5E9E78',
+        'on-success': '#091A10',
+        'outline': '#8A8478',
+        'outline-variant': '#3A352A',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel"', 'sans-serif'],
+        'headline': ['"Cinzel"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '1.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '1px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0.75px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'celestial-align': '420ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'celestial-align': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+        'celestial-align': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-background flex flex-col relative border-x border-outline-variant" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Back Header -->
+    <header class="sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../sanctum/TheSanctum.html" aria-label="Back to The Sanctum" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded bg-surface-container-low text-on-surface border border-outline-variant hover:border-primary-container transition-colors">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-headline-md text-on-surface tracking-wide" data-design-text-token="headline-md">Settings</h1>
+      </div>
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">VERSION 1.0.0</span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col gap-gutter-xl px-page-margin pt-gutter-lg pb-16">
+
+      <!-- Intelligence & Network -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-primary uppercase px-gutter-xs">Intelligence &amp; Egress</h2>
+        <div class="bg-surface-container border border-outline-variant rounded-md divide-y divide-outline-variant">
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">NVIDIA API (Nemotron)</h3>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Remote inference · User key not set</p>
+            </div>
+            <a href="../tools/DisconnectedState.html" class="font-label text-label-md text-primary hover:underline">Configure</a>
+          </div>
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Orbot SOCKS Proxy</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">App traffic only · Fail-closed (never direct)</p>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm">Disconnected</span>
+          </div>
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">The General &amp; Heartbeat</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Daily budget, quiet hours, ~30m opt-in cadence</p>
+            </div>
+            <a href="../work/TheGeneral.html" class="material-symbols-outlined text-outline text-[20px]" aria-label="Open General settings">chevron_right</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- System & Storage -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-primary uppercase px-gutter-xs">System &amp; Storage</h2>
+        <div class="bg-surface-container border border-outline-variant rounded-md divide-y divide-outline-variant">
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Appearance</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">The Black Cathedral</p>
+            </div>
+            <span class="material-symbols-outlined text-outline text-[20px]" aria-hidden="true">chevron_right</span>
+          </div>
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">SQLite FTS Memory</h3>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">2 GiB cap · Sample: 0.4 GiB used</p>
+            </div>
+            <span class="material-symbols-outlined text-outline text-[20px]" aria-hidden="true">chevron_right</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Isolated Consequential Actions -->
+      <section class="flex flex-col gap-gutter-md pt-gutter-md border-t border-outline-variant">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-error-container uppercase px-gutter-xs">Consequential Actions</h2>
+
+        <div class="bg-error-container/25 border border-error rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+            Erases stored conversation digests and learned habits from the local SQLite FTS index. Your API key is untouched.
+          </p>
+          <button type="button" data-component-id="button-destructive-memory" data-component-type="button" data-component-variant="destructive" class="w-full min-h-[44px] px-gutter-lg rounded bg-error-container text-on-error-container border border-error hover:bg-secondary transition-colors font-label text-label-lg">
+            Clear SQLite FTS Memory
+          </button>
+        </div>
+
+        <div class="bg-error-container/25 border border-error rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+            Removes your NVIDIA API key from device storage; remote Nemotron inference will be unavailable until a new key is saved.
+          </p>
+          <button type="button" data-component-id="button-destructive-key" data-component-type="button" data-component-variant="destructive" class="w-full min-h-[44px] px-gutter-lg rounded bg-error-container text-on-error-container border border-error hover:bg-secondary transition-colors font-label text-label-lg">
+            Remove NVIDIA API Key
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+
+</body></html>

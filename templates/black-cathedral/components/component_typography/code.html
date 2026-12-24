@@ -1,0 +1,162 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Typography — The Black Cathedral — Lucifer Mobile</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#09090C',
+        'on-background': '#EDE8DF',
+        'surface': '#121216',
+        'on-surface': '#EDE8DF',
+        'surface-container-lowest': '#0E0E12',
+        'surface-container-low': '#17171C',
+        'surface-container': '#1C1C22',
+        'surface-container-high': '#25252D',
+        'surface-variant': '#2A2418',
+        'on-surface-variant': '#B8B2A6',
+        'primary': '#C9A449',
+        'on-primary': '#1A1405',
+        'primary-container': '#9E7F34',
+        'on-primary-container': '#1D1B18',
+        'secondary': '#6E1D2B',
+        'on-secondary': '#F5E6E8',
+        'error': '#B8293D',
+        'on-error': '#FFF5F6',
+        'error-container': '#7A1624',
+        'on-error-container': '#FFDADB',
+        'success': '#5E9E78',
+        'on-success': '#091A10',
+        'outline': '#8A8478',
+        'outline-variant': '#3A352A',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel"', 'sans-serif'],
+        'headline': ['"Cinzel"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '1.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '1px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0.75px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'celestial-align': '420ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'celestial-align': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+        'celestial-align': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body p-8 max-w-5xl mx-auto">
+
+  <header class="mb-12 border-b border-outline-variant pb-6">
+    <h1 class="font-headline text-headline-lg text-primary mb-2">Typography</h1>
+    <p class="text-body-md text-on-surface-variant">
+      Three-voice typographic system: Cinzel for ceremonial cathedral headers, Inter for crisp mobile UI copy, and JetBrains Mono for terminal traces and telemetry.
+    </p>
+  </header>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">display &amp; headline</h2>
+    <p class="text-body-sm text-on-surface-variant mb-6">
+      Use Cinzel display and headline tokens for primary destination titles (The Sanctum, Operations Center) and focal celestial headers.
+    </p>
+    <div class="flex flex-col gap-4 bg-surface-container-low border border-outline-variant rounded-md p-gutter-xl">
+      <!-- COMPONENT: typography-display -->
+      <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface uppercase">The Black Cathedral</h1>
+
+      <!-- COMPONENT: typography-headline -->
+      <h2 data-component-id="typography-headline" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary">Sanctum Command</h2>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">body</h2>
+    <p class="text-body-sm text-on-surface-variant mb-6">
+      Use Inter body tokens for conversational intelligence responses, capability descriptions, and system explanations.
+    </p>
+    <div class="flex flex-col gap-3 bg-surface-container-low border border-outline-variant rounded-md p-gutter-xl">
+      <!-- COMPONENT: typography-body -->
+      <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Lucifer Intelligence is nominal. Three background workflows are active within local Android sandboxes.</p>
+
+      <!-- COMPONENT: typography-body-sm -->
+      <p data-component-id="typography-body-sm" data-component-type="typography" data-component-variant="body" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Gates clean — human validation still required.</p>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">label &amp; mono</h2>
+    <p class="text-body-sm text-on-surface-variant mb-6">
+      Use label tokens for UI metadata and JetBrains Mono for diagnostic IDs, terminal logs, and execution timestamps.
+    </p>
+    <div class="flex flex-wrap items-center gap-6 bg-surface-container-low border border-outline-variant rounded-md p-gutter-xl">
+      <!-- COMPONENT: typography-label -->
+      <span data-component-id="typography-label" data-component-type="typography" data-component-variant="label" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Active Agent</span>
+
+      <!-- COMPONENT: typography-mono -->
+      <code data-component-id="typography-mono" data-component-type="typography" data-component-variant="mono" data-design-text-token="mono-md" class="font-mono text-mono-md text-primary bg-surface-container-lowest px-gutter-sm py-gutter-xs rounded-sm border border-outline-variant">PID 4092 · 0x8F4A..C1</code>
+    </div>
+  </section>
+
+
+
+</body></html>
