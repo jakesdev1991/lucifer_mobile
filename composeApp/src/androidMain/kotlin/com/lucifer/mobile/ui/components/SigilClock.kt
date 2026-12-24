@@ -164,7 +164,9 @@ fun SigilClock(
         }
     }
 
-    val turn by rememberInfiniteTransition(label = "sigil-turn").animateFloat(
+    val reducedMotion = com.lucifer.mobile.ui.theme.LocalReducedMotion.current
+    val turnTransition = rememberInfiniteTransition(label = "sigil-turn")
+    val turnRaw by turnTransition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
@@ -173,6 +175,7 @@ fun SigilClock(
         ),
         label = "sigil-turn-value"
     )
+    val turn = if (reducedMotion) 0f else turnRaw
 
     val calendar = remember(now) { Calendar.getInstance().apply { timeInMillis = now } }
     val hour = calendar.get(Calendar.HOUR_OF_DAY)
