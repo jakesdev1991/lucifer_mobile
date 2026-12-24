@@ -14,3 +14,5 @@ Unit 2 pending: Black Cathedral tokens, additive only.
 - Unit 8 next: UI_DESIGN.md section 4 information architecture, or conform remaining animators.
 - Unit 8a DONE: TabBar reduced-motion conformance — snap() specs for tab-scale/tab-alpha under LocalReducedMotion; breath already static via rememberBreathingAmount; compileDebugKotlin PASS (JDK 21). Note: lucifermcp index rebuild blocked (vec0 384→1024 dim mismatch, owner-gated per docs/SEARCH_REBUILD.md); text search + read_slice used instead. Index stale (2026-12-23).
 - Unit 8b next: AnimatedPanels (AnimatedMemoryPanel/AnimatedSkillsPanel/AnimatedVisibility section) reduced-motion conformance.
+- Unit 8b DONE: AnimatedPanels (SkillCard) reduced-motion conformance — snap() for toggleAnim + AnimatedVisibility enter/exit; compileDebugKotlin PASS (pre-existing unused-param warning isSearching untouched).
+- Unit 8c next: sweep remaining animators (grep animate*/infiniteTransition across ui/) for any left unconformed.

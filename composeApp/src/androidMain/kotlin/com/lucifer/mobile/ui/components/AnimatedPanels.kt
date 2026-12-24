@@ -5,6 +5,7 @@ import androidx.compose.animation.core.EaseIn
 import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -55,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lucifer.mobile.skills.ReferenceSkill
 import com.lucifer.mobile.skills.SkillLibrary
+import com.lucifer.mobile.ui.theme.LocalReducedMotion
 import com.lucifer.mobile.ui.theme.Morningstar
 
 data class MemoryItem(
@@ -386,9 +388,10 @@ fun SkillCard(
     skill: SkillItem
 ) {
     var isExpanded by remember { mutableStateOf(false) }
+    val reducedMotion = LocalReducedMotion.current
     val toggleAnim by animateFloatAsState(
         targetValue = if (skill.isEnabled) 1f else 0f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)
+        animationSpec = if (reducedMotion) snap() else spring(dampingRatio = Spring.DampingRatioMediumBouncy)
     )
 
     Card(
@@ -438,11 +441,19 @@ fun SkillCard(
 
             AnimatedVisibility(
                 visible = isExpanded,
-                enter = expandVertically(
-                    expandFrom = Alignment.Top,
-                    animationSpec = tween(300, easing = EaseOut)
-                ),
-                exit = shrinkVertically(animationSpec = tween(200, easing = EaseIn))
+                enter = if (reducedMotion) {
+                    expandVertically(expandFrom = Alignment.Top, animationSpec = snap())
+                } else {
+                    expandVertically(
+                        expandFrom = Alignment.Top,
+                        animationSpec = tween(300, easing = EaseOut)
+                    )
+                },
+                exit = if (reducedMotion) {
+                    shrinkVertically(animationSpec = snap())
+                } else {
+                    shrinkVertically(animationSpec = tween(200, easing = EaseIn))
+                }
             ) {
                 Column(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
                     Spacer(modifier = Modifier.height(8.dp))
