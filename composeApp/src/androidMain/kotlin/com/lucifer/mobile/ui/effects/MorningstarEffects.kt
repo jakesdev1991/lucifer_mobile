@@ -227,11 +227,16 @@ fun FallIn(
     content: @Composable BoxScope.() -> Unit
 ) {
     val progress = remember { Animatable(0f) }
+    val reducedMotion = com.lucifer.mobile.ui.theme.LocalReducedMotion.current
     LaunchedEffect(Unit) {
-        progress.animateTo(
-            targetValue = 1f,
-            animationSpec = tween(durationMillis = durationMillis, delayMillis = delayMillis, easing = FallEasing)
-        )
+        if (reducedMotion) {
+            progress.snapTo(1f)
+        } else {
+            progress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = durationMillis, delayMillis = delayMillis, easing = FallEasing)
+            )
+        }
     }
     val value = progress.value
     Box(
@@ -262,8 +267,14 @@ fun Disintegration(
 ) {
     val progress = remember { Animatable(1f) }
     val field = remember(embers) { EmberField.generate(embers) }
+    val reducedMotion = com.lucifer.mobile.ui.theme.LocalReducedMotion.current
     LaunchedEffect(trigger) {
         if (trigger <= 0) return@LaunchedEffect
+        if (reducedMotion) {
+            progress.snapTo(1f)
+            onFinished?.invoke()
+            return@LaunchedEffect
+        }
         progress.snapTo(0f)
         progress.animateTo(1f, animationSpec = tween(durationMillis = 900, easing = FallEasing))
         onFinished?.invoke()

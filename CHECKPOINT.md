@@ -16,3 +16,5 @@ Unit 2 pending: Black Cathedral tokens, additive only.
 - Unit 8b next: AnimatedPanels (AnimatedMemoryPanel/AnimatedSkillsPanel/AnimatedVisibility section) reduced-motion conformance.
 - Unit 8b DONE: AnimatedPanels (SkillCard) reduced-motion conformance — snap() for toggleAnim + AnimatedVisibility enter/exit; compileDebugKotlin PASS (pre-existing unused-param warning isSearching untouched).
 - Unit 8c next: sweep remaining animators (grep animate*/infiniteTransition across ui/) for any left unconformed.
+- Unit 8c DONE: remaining animators conformed — LuciferIcon status pulse (snap), ChatDialog thinking shimmer (static full alpha), FallIn (snap to settled), Disintegration (snap to end + onFinished). LauncherActivity's infiniteTransition import is unused; breath paths already static via rememberBreathingAmount. compileDebugKotlin PASS (pre-existing unused-var warning untouched).
+- lucifermcp index: re-index FAILED (vec0 384→1024 dim mismatch, owner-gated per docs/SEARCH_REBUILD.md); text search + read_slice usable, skeleton/impact degraded. Index stale since 2026-12-23.

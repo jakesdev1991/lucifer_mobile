@@ -56,6 +56,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lucifer.mobile.ui.theme.LocalReducedMotion
 import com.lucifer.mobile.ui.theme.Morningstar
 
 data class ChatMessage(
@@ -211,11 +212,13 @@ fun ChatDialog(
                         .padding(horizontal = 14.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    val shimmer by rememberInfiniteTransition(label = "think").animateFloat(
+                    val reducedMotion = LocalReducedMotion.current
+                    val shimmerState = rememberInfiniteTransition(label = "think").animateFloat(
                         initialValue = 0f, targetValue = 1f,
                         animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Reverse),
                         label = "shimmer"
                     )
+                    val shimmer = if (reducedMotion) 1f else shimmerState.value
                     Text(
                         "λ ",
                         color = Morningstar.Gilded.copy(alpha = 0.4f + shimmer * 0.6f),
