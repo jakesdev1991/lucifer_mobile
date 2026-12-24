@@ -8,3 +8,5 @@ Unit 2 pending: Black Cathedral tokens, additive only.
 - Unit 4 DONE: LiteLLM proxy route — config/litellm_base_url.txt + litellm_model.txt (default alias "lucifer") + encrypted litellm_key.txt; proxy-first with silent fallback to direct NVIDIA chain; egress-guarded (LOCAL allowed offline, MODEL expected); compileDebugKotlin PASS. NOT wired into Settings UI yet; vision path still direct NVIDIA.
 - Unit 5 DONE (spec Unit 4): Motion.kt — CathedralMotion duration/easing tokens, LocalReducedMotion + rememberReducedMotion (system ANIMATOR_DURATION_SCALE), ReducedMotionProvider; compileDebugKotlin PASS. Numbering note: LiteLLM work was logged as "Unit 4" earlier.
 - Unit 6 next: UI_DESIGN.md section 4 (Information architecture) review or wire CathedralMotion into MainActivity root.
+- Unit 6 DONE: ReducedMotionProvider wired inside LuciferTheme (covers MainActivity + Launcher); compileDebugKotlin PASS. Loops can now read LocalReducedMotion.
+- Unit 7 next: conform one animated component (e.g. LuciferIcon orbit) to LocalReducedMotion, or proceed to UI_DESIGN.md section 4 IA.
