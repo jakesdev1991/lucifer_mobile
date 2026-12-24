@@ -12,3 +12,5 @@ Unit 2 pending: Black Cathedral tokens, additive only.
 - Unit 7 next: conform one animated component (e.g. LuciferIcon orbit) to LocalReducedMotion, or proceed to UI_DESIGN.md section 4 IA.
 - Unit 7 DONE: reduced motion consumed by LuciferIcon (no particles/glow), SigilClock (orbit frozen), rememberBreathingAmount (static mid); compileDebugKotlin PASS. Loops elsewhere (TabBar/AnimatedPanels) still unconformed.
 - Unit 8 next: UI_DESIGN.md section 4 information architecture, or conform remaining animators.
+- Unit 8a DONE: TabBar reduced-motion conformance — snap() specs for tab-scale/tab-alpha under LocalReducedMotion; breath already static via rememberBreathingAmount; compileDebugKotlin PASS (JDK 21). Note: lucifermcp index rebuild blocked (vec0 384→1024 dim mismatch, owner-gated per docs/SEARCH_REBUILD.md); text search + read_slice used instead. Index stale (2026-12-23).
+- Unit 8b next: AnimatedPanels (AnimatedMemoryPanel/AnimatedSkillsPanel/AnimatedVisibility section) reduced-motion conformance.

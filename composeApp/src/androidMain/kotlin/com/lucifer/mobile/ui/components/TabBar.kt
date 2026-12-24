@@ -2,6 +2,7 @@ package com.lucifer.mobile.ui.components
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -39,6 +40,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lucifer.mobile.ui.effects.rememberBreathingAmount
+import com.lucifer.mobile.ui.theme.LocalReducedMotion
 import com.lucifer.mobile.ui.theme.Morningstar
 
 data class TabItem(
@@ -67,6 +69,7 @@ fun AnimatedTabBar(
 ) {
     val scrollable = tabs.size > 6
     val scrollState = rememberScrollState()
+    val reducedMotion = LocalReducedMotion.current
     val breath = rememberBreathingAmount(min = 0.55f, max = 1f, periodMillis = 3_400)
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -104,15 +107,19 @@ fun AnimatedTabBar(
                 val pressed by interaction.collectIsPressedAsState()
                 val scale by animateFloatAsState(
                     targetValue = if (isSelected) 1f else if (pressed) 0.94f else 0.97f,
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioNoBouncy,
-                        stiffness = Spring.StiffnessLow
-                    ),
+                    animationSpec = if (reducedMotion) {
+                        snap()
+                    } else {
+                        spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessLow
+                        )
+                    },
                     label = "tab-scale"
                 )
                 val iconAlpha by animateFloatAsState(
                     targetValue = if (isSelected) 1f else 0.55f,
-                    animationSpec = spring(stiffness = Spring.StiffnessLow),
+                    animationSpec = if (reducedMotion) snap() else spring(stiffness = Spring.StiffnessLow),
                     label = "tab-alpha"
                 )
                 Box(
