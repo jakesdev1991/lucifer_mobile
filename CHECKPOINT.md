@@ -1,0 +1,5 @@
+# Lucifer Mobile work checkpoint (2026-12-23)
+Unit 1 DONE: state verified. ~/lucifer_mobile was on main, 11 behind origin/main, clean. Branched feat/lucifer-mobile-work from origin/main (3b09602). Note: earlier PR #7 work (Black Cathedral template + harness fix efe1f05) lives in worktree /home/jake/lucifer_mobile-pr7 on feat/black-cathedral-template, pushed; CI green; NOT merged. Local main untouched.
+Unit 2 pending: Black Cathedral tokens, additive only.
+- Unit 2 DONE: BlackCathedral.kt additive tokens (marble/brass/filigree/hairline/glass/halo/cuts/motion); compileDebugKotlin PASS; local.properties sdk.dir fixed to ~/android-sdk (was stale android-build-tools path).
+- Unit 3 next: per UI_DESIGN.md next section (3.4 geometry / reusable sigil divider or per spec order).
