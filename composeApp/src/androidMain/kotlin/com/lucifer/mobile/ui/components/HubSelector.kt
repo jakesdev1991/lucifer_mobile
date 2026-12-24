@@ -3,17 +3,14 @@ package com.lucifer.mobile.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -45,7 +42,6 @@ fun HubSelector(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val scrollState = rememberScrollState()
     val chipShape = remember { ShardShape(BlackCathedral.ChipCut) }
 
     Column(modifier = modifier.fillMaxWidth().background(
@@ -54,18 +50,21 @@ fun HubSelector(
             1f to Morningstar.Obsidian
         )
     )) {
+    // Fixed equal-weight row: every sub-tab (including AGENTS) stays fully on-screen
+    // at 360dp instead of clipping past a horizontal scroll edge. Labels ellipsize
+    // rather than push out of the layout at extreme font scales.
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .horizontalScroll(scrollState)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         entries.forEach { entry ->
             val active = entry.id == selectedId
             Box(
                 modifier = Modifier
+                    .weight(1f)
                     .height(36.dp)
                     .clip(chipShape)
                     .background(
@@ -99,15 +98,18 @@ fun HubSelector(
                         shape = chipShape
                     )
                     .clickable { onSelect(entry.id) }
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 4.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = entry.label.uppercase(),
-                        style = Morningstar.overline(10).copy(
-                            color = if (active) Morningstar.Gilded else Morningstar.Ash
-                        )
+                        style = Morningstar.overline(9).copy(
+                            color = if (active) Morningstar.Gilded else Morningstar.Ash,
+                            letterSpacing = 1.2.sp
+                        ),
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                     // Active liturgical needle: a crimson thread under the lit label.
                     Box(
@@ -122,8 +124,6 @@ fun HubSelector(
                 }
             }
         }
-        // Trailing spacer so the final tab is never flush against the clip edge.
-        Spacer(modifier = Modifier.width(4.dp))
     }
     // Hairline shelf edge separating the hub rail from the panel below.
     Box(
