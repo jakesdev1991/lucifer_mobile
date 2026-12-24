@@ -3,6 +3,7 @@ package com.lucifer.mobile.ui.components
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -173,9 +174,10 @@ fun HeartbeatIndicator(
     isActive: Boolean,
     phase: String
 ) {
+    val reducedMotion = LocalReducedMotion.current
     val pulse by animateFloatAsState(
         targetValue = if (isActive) 1f else 0f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)
+        animationSpec = if (reducedMotion) snap() else spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)
     )
     Box(modifier = modifier.size(12.dp)) {
         Canvas(modifier = Modifier.size(12.dp)) {
