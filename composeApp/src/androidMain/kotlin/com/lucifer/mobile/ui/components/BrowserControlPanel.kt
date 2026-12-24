@@ -40,6 +40,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.lucifer.mobile.browser.BrowserAction
 import com.lucifer.mobile.browser.BrowserPolicy
 import com.lucifer.mobile.browser.InteractiveBrowser
+import com.lucifer.mobile.browser.SiteWriteConsent
 import com.lucifer.mobile.data.browser.LuciferBrowser
 import com.lucifer.mobile.privacy.TorRuntime
 import com.lucifer.mobile.ui.effects.SigilRule
@@ -54,14 +55,17 @@ import kotlinx.coroutines.withContext
 /**
  * Two browsers, deliberately separated.
  *
+ * **INTERACTIVE** (the default) is a WebView: JavaScript, cookies, sign-in, clicks. It is the honest
+ * way to give a real browser, and it comes with three costs this panel states rather than hides — its
+ * traffic is not in the ledger, it cannot use Lucifer's tunnel, and its actions can submit things to
+ * the world. So it is refused under Tor without a system VPN.
+ *
+ * Mutating actions (click / type / script) ask permission the first time they are used on a given
+ * site; granting covers that host from then on and can be revoked in one tap. Until a host is
+ * granted, every mutating action waits for a confirmation that names exactly what is about to happen.
+ *
  * **READ-ONLY** is `LuciferBrowser`: a text fetcher that goes through the egress gate and can ride the
  * Tor tunnel. It cannot click, sign in, or submit anything.
- *
- * **INTERACTIVE** is a WebView: JavaScript, cookies, sign-in, clicks. It is the honest way to give a
- * real browser, and it comes with three costs this panel states rather than hides — its traffic is not
- * in the ledger, it cannot use Lucifer's tunnel, and its actions can submit things to the world. So it
- * is refused under Tor without a system VPN, and every mutating action waits for a confirmation that
- * names exactly what is about to happen.
  */
 @Composable
 fun BrowserControlPanel(
@@ -70,14 +74,15 @@ fun BrowserControlPanel(
 ) {
     val browser = remember(context) { LuciferBrowser(context.applicationContext) }
     val interactive = remember(context) { InteractiveBrowser(context.applicationContext) }
+    val consent = remember(context) { SiteWriteConsent(context.applicationContext) }
     val scope = rememberCoroutineScope()
 
-    var interactiveOn by remember { mutableStateOf(false) }
+    var interactiveOn by remember { mutableStateOf(true) }
     var availability by remember { mutableStateOf(BrowserPolicy.availability("DIRECT", false)) }
     var url by remember { mutableStateOf("") }
     var title by remember { mutableStateOf("") }
     var pageText by remember { mutableStateOf("") }
-    var statusLine by remember { mutableStateOf("Enter a public HTTPS URL to fetch readable page text.") }
+    var statusLine by remember { mutableStateOf("Interactive mode. Enter a public HTTPS URL and tap GO. Writes ask first, per site.") }
     var loading by remember { mutableStateOf(false) }
     var selector by remember { mutableStateOf("") }
     var typedText by remember { mutableStateOf("") }
@@ -167,7 +172,8 @@ fun BrowserControlPanel(
                 onPageText = { pageText = it },
                 statusLine = statusLine,
                 onStatusLine = { statusLine = it },
-                scope = scope
+                scope = scope,
+                consent = consent
             )
         } else {
             Text(
@@ -245,12 +251,19 @@ private fun ColumnScope.InteractiveBrowserPane(
     onPageText: (String) -> Unit,
     statusLine: String,
     onStatusLine: (String) -> Unit,
-    scope: kotlinx.coroutines.CoroutineScope
+    scope: kotlinx.coroutines.CoroutineScope,
+    consent: SiteWriteConsent
 ) {
+    var consentTick by remember { mutableStateOf(0) }
+    val currentHost = SiteWriteConsent.hostFor(snapshot.url) ?: SiteWriteConsent.hostFor(url)
+    // consentTick invalidates this read after a grant/revoke so the banner updates in place.
+    @Suppress("UNUSED_VARIABLE") val consentVersion = consentTick
+    val writesGranted = consent.isGranted(currentHost)
+
     Text(
         "JavaScript, cookies and sign-in, in a real WebView. It opens its own sockets: it is NOT in the " +
-            "egress ledger and cannot use Lucifer's Tor tunnel. Clicks, typed text and scripts always " +
-            "wait for your confirmation, because they can post, message, buy or delete.",
+            "egress ledger and cannot use Lucifer's Tor tunnel. The first click, type or script on a site " +
+            "asks your permission; granting covers that host until you revoke it.",
         color = Morningstar.Warning, fontSize = 11.sp
     )
     OutlinedTextField(
@@ -322,6 +335,70 @@ private fun ColumnScope.InteractiveBrowserPane(
     )
     Text(cookieLine.ifBlank { "no cookies for this site" }, color = Morningstar.Ash, fontSize = 10.sp)
 
+    // Writes consent banner: shown when the current host has a standing grant.
+    if (writesGranted && currentHost != null) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("WRITES ALLOWED ON $currentHost", style = Morningstar.overline(9).copy(color = Morningstar.Warning))
+            Text(
+                "REVOKE",
+                style = Morningstar.overline(9).copy(color = Morningstar.Crimson),
+                modifier = Modifier
+                    .clickable {
+                        consent.revoke(currentHost)
+                        consentTick++
+                        onStatusLine("Write access revoked for $currentHost. The next action will ask again.")
+                    }
+                    .padding(horizontal = 6.dp, vertical = 4.dp)
+            )
+        }
+    }
+
+    suspend fun executeAction(action: BrowserAction) {
+        val payload = when (action) {
+            BrowserAction.CLICK -> selector
+            BrowserAction.TYPE -> typedText
+            BrowserAction.EVALUATE -> scriptText
+            else -> ""
+        }
+        val check = BrowserPolicy.decide(action, payload)
+        if (check.refused) {
+            onStatusLine(check.reason)
+            return
+        }
+        if (action == BrowserAction.CLICK && !BrowserPolicy.isValidSelector(selector)) {
+            onStatusLine("That is not a selector this browser will run.")
+            return
+        }
+        val outcome = when (action) {
+            BrowserAction.CLICK -> interactive.click(selector)
+            BrowserAction.TYPE -> interactive.type(selector, typedText)
+            BrowserAction.EVALUATE -> interactive.evaluate(scriptText)
+            else -> ""
+        }
+        onStatusLine(
+            when (outcome.trim('"')) {
+                "NO_MATCH" -> "No element matched that selector."
+                "CLICKED" -> "Clicked. Whatever the page does next is the page's choice."
+                "TYPED" -> "Typed into the field. Nothing was submitted."
+                else -> "The page answered: $outcome"
+            }
+        )
+        onCookieLine(interactive.cookieSummary())
+    }
+
+    // First write on this host asks; a granted host acts immediately.
+    fun requestAction(action: BrowserAction) {
+        if (writesGranted) {
+            scope.launch { executeAction(action) }
+        } else {
+            onPendingChange(action)
+        }
+    }
+
     OutlinedTextField(
         value = selector,
         onValueChange = onSelectorChange,
@@ -337,11 +414,11 @@ private fun ColumnScope.InteractiveBrowserPane(
     )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(
-            onClick = { onPendingChange(BrowserAction.CLICK) },
+            onClick = { requestAction(BrowserAction.CLICK) },
             colors = ButtonDefaults.buttonColors(containerColor = Morningstar.GlassRaised, contentColor = Morningstar.Bone)
         ) { Text("CLICK", fontSize = 11.sp) }
         Button(
-            onClick = { onPendingChange(BrowserAction.TYPE) },
+            onClick = { requestAction(BrowserAction.TYPE) },
             colors = ButtonDefaults.buttonColors(containerColor = Morningstar.GlassRaised, contentColor = Morningstar.Bone)
         ) { Text("TYPE", fontSize = 11.sp) }
         Button(
@@ -378,7 +455,7 @@ private fun ColumnScope.InteractiveBrowserPane(
     )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(
-            onClick = { onPendingChange(BrowserAction.EVALUATE) },
+            onClick = { requestAction(BrowserAction.EVALUATE) },
             enabled = scriptText.isNotBlank(),
             colors = ButtonDefaults.buttonColors(containerColor = Morningstar.GlassRaised, contentColor = Morningstar.Bone)
         ) { Text("RUN SCRIPT", fontSize = 11.sp) }
@@ -414,39 +491,30 @@ private fun ColumnScope.InteractiveBrowserPane(
                     },
                     color = Morningstar.Warning, fontSize = 10.sp
                 )
+                if (currentHost != null) {
+                    Text("First write on $currentHost — allow it once, or always for this site.",
+                        color = Morningstar.Ash, fontSize = 10.sp)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = {
                             onPendingChange(null)
-                            scope.launch {
-                                val check = BrowserPolicy.decide(action, payload)
-                                if (check.refused) {
-                                    onStatusLine(check.reason)
-                                    return@launch
-                                }
-                                if (action == BrowserAction.CLICK && !BrowserPolicy.isValidSelector(selector)) {
-                                    onStatusLine("That is not a selector this browser will run.")
-                                    return@launch
-                                }
-                                val outcome = when (action) {
-                                    BrowserAction.CLICK -> interactive.click(selector)
-                                    BrowserAction.TYPE -> interactive.type(selector, typedText)
-                                    BrowserAction.EVALUATE -> interactive.evaluate(scriptText)
-                                    else -> ""
-                                }
-                                onStatusLine(
-                                    when (outcome.trim('"')) {
-                                        "NO_MATCH" -> "No element matched that selector."
-                                        "CLICKED" -> "Clicked. Whatever the page does next is the page's choice."
-                                        "TYPED" -> "Typed into the field. Nothing was submitted."
-                                        else -> "The page answered: $outcome"
-                                    }
-                                )
-                                onCookieLine(interactive.cookieSummary())
-                            }
+                            scope.launch { executeAction(action) }
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Morningstar.Crimson, contentColor = Morningstar.Bone)
-                    ) { Text("DO IT", fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                    ) { Text("ALLOW ONCE", fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                    if (currentHost != null) {
+                        Button(
+                            onClick = {
+                                consent.grant(currentHost)
+                                consentTick++
+                                onPendingChange(null)
+                                onStatusLine("Writes allowed on $currentHost from now on.")
+                                scope.launch { executeAction(action) }
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = Morningstar.Blood, contentColor = Morningstar.Bone)
+                        ) { Text("ALLOW ON ${currentHost.uppercase()}", fontSize = 10.sp, fontWeight = FontWeight.Bold) }
+                    }
                     Button(
                         onClick = { onPendingChange(null) },
                         colors = ButtonDefaults.buttonColors(containerColor = Morningstar.Glass, contentColor = Morningstar.Ash)
