@@ -10,3 +10,5 @@ Unit 2 pending: Black Cathedral tokens, additive only.
 - Unit 6 next: UI_DESIGN.md section 4 (Information architecture) review or wire CathedralMotion into MainActivity root.
 - Unit 6 DONE: ReducedMotionProvider wired inside LuciferTheme (covers MainActivity + Launcher); compileDebugKotlin PASS. Loops can now read LocalReducedMotion.
 - Unit 7 next: conform one animated component (e.g. LuciferIcon orbit) to LocalReducedMotion, or proceed to UI_DESIGN.md section 4 IA.
+- Unit 7 DONE: reduced motion consumed by LuciferIcon (no particles/glow), SigilClock (orbit frozen), rememberBreathingAmount (static mid); compileDebugKotlin PASS. Loops elsewhere (TabBar/AnimatedPanels) still unconformed.
+- Unit 8 next: UI_DESIGN.md section 4 information architecture, or conform remaining animators.
