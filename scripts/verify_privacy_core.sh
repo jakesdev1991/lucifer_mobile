@@ -79,7 +79,7 @@ claim "$HEARTBEAT" 'userInitiated = false' "so is a heartbeat probe"
 # The model route: a draft nobody asked for is not the owner's request.
 LLM="$ROOT/composeApp/src/androidMain/kotlin/com/lucifer/mobile/omni_bridge/llm/NemotronClient.kt"
 claim "$LLM" 'userInitiated: Boolean = true' "the model client takes who asked"
-claim "$LLM" 'NetworkGuard.authorize(BASE_URL, userInitiated, expected = EgressClass.MODEL)' \
+claim "$LLM" 'NetworkGuard.authorize(route.endpoint, userInitiated, expected = EgressClass.MODEL)' \
   "and records it instead of assuming the owner"
 claim "$ROOT/composeApp/src/androidMain/kotlin/com/lucifer/mobile/resilience/ResilienceEngine.kt" \
   'userInitiated = false' "recovery diagnosis is the app's initiative"

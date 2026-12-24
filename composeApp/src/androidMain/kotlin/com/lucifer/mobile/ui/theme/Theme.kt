@@ -191,10 +191,12 @@ fun LuciferTheme(
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = MorningstarTypography,
-        shapes = Shapes,
-        content = content
-    )
+    ReducedMotionProvider {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = MorningstarTypography,
+            shapes = Shapes,
+            content = content
+        )
+    }
 }

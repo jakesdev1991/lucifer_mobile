@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lucifer.mobile.ui.theme.LuciferColors
 import com.lucifer.mobile.ui.theme.Morningstar
+import com.lucifer.mobile.ui.theme.LocalReducedMotion
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
@@ -35,12 +36,14 @@ fun LuciferIcon(
     animated: Boolean = true,
     size: androidx.compose.ui.unit.Dp = 64.dp
 ) {
+    val reducedMotion = LocalReducedMotion.current
+    val motion = animated && !reducedMotion
     val animatedRotation by animateFloatAsState(
-        targetValue = if (animated) 360f else 0f,
+        targetValue = if (motion) 360f else 0f,
         animationSpec = tween(20000, delayMillis = 0, easing = LinearEasing)
     )
     val animatedGlow by animateFloatAsState(
-        targetValue = if (animated) 1f else 0f,
+        targetValue = if (motion) 1f else 0f,
         animationSpec = tween(1500, delayMillis = 0, easing = LinearEasing)
     )
 
@@ -48,7 +51,7 @@ fun LuciferIcon(
         Canvas(modifier = Modifier.size(size)) {
             drawLuciferSigil(tint, size)
         }
-        if (animated) {
+        if (motion) {
             Canvas(modifier = Modifier.size(size)) {
                 drawParticles(animatedRotation, size)
                 drawGlow(animatedGlow, tint, size)

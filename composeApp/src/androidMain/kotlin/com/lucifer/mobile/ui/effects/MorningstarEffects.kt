@@ -155,6 +155,7 @@ fun rememberBreathingAmount(
     max: Float = 1f,
     periodMillis: Int = 2_600
 ): Float {
+    if (com.lucifer.mobile.ui.theme.LocalReducedMotion.current) return (min + max) / 2f
     val transition = rememberInfiniteTransition(label = "breath")
     val value by transition.animateFloat(
         initialValue = min,

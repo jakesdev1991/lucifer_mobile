@@ -56,6 +56,8 @@ import androidx.compose.ui.unit.sp
 import com.lucifer.mobile.diagnostics.AndroidPlatformDiagnostics
 import com.lucifer.mobile.awareness.AwarenessSurfaces
 import com.lucifer.mobile.awareness.NotificationStore
+import com.lucifer.mobile.config.AppConfig
+import com.lucifer.mobile.omni_bridge.llm.NemotronClient
 import com.lucifer.mobile.privacy.NetworkGuard
 import com.lucifer.mobile.privacy.PlayClassifier
 import com.lucifer.mobile.privacy.PlayEnvironmentProbe
@@ -194,6 +196,16 @@ fun AnimatedSettingsPanel(
     var vmPortText by remember { mutableStateOf(savedVmPort.toString()) }
     var vmKnownHostsText by remember { mutableStateOf(savedVmKnownHosts) }
     var nvidiaKeyText by remember { mutableStateOf("") }
+    var litellmProxyUrlText by remember {
+        mutableStateOf(AppConfig.readText(context, AppConfig.LITELLM_PROXY_URL) ?: "")
+    }
+    var litellmProxyKeyText by remember { mutableStateOf("") }
+    var litellmStatusText by remember {
+        mutableStateOf(
+            if (AppConfig.readText(context, AppConfig.LITELLM_PROXY_URL) != null)
+                "PROXY ROUTING ON" else "DIRECT NVIDIA (default)"
+        )
+    }
 
     Column(
         modifier = modifier
@@ -825,6 +837,86 @@ fun AnimatedSettingsPanel(
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 SystemStatusRow("LLM", llmStatus, if (llmStatus == "LIVE") Morningstar.Success else Morningstar.Warning)
+            }
+        }
+
+        // LiteLLM proxy — optional router. Unset URL = direct NVIDIA, unchanged.
+        // A set URL routes model calls through the owner's proxy; the egress gate
+        // authorizes and ledgers that destination, and a dead proxy is reported,
+        // never silently bypassed. Config template: templates/black-cathedral/litellm/.
+        SettingsCard(title = "LITELLM PROXY (OPTIONAL)", icon = { Icon(Icons.Filled.Wifi, contentDescription = "LiteLLM proxy", tint = Morningstar.Success, modifier = Modifier.size(24.dp)) }) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    "Route model calls through your own LiteLLM proxy instead of direct NVIDIA. " +
+                        "Leave the URL empty for direct. The proxy holds the provider keys; " +
+                        "this app presents only the proxy key below.",
+                    color = Morningstar.Ash, fontSize = 12.sp, fontFamily = Morningstar.Body
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                TextField(
+                    value = litellmProxyUrlText,
+                    onValueChange = { litellmProxyUrlText = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Morningstar.Void,
+                        unfocusedContainerColor = Morningstar.Void,
+                        focusedTextColor = Morningstar.Bone,
+                        unfocusedTextColor = Morningstar.Bone,
+                        cursorColor = Morningstar.Info,
+                        focusedIndicatorColor = Morningstar.Crimson,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        disabledIndicatorColor = Color.Transparent
+                    ),
+                    placeholder = { Text("Proxy URL, e.g. http://127.0.0.1:4000 (empty = direct)", color = Morningstar.Whisper) }
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextField(
+                        value = litellmProxyKeyText,
+                        onValueChange = { litellmProxyKeyText = it },
+                        modifier = Modifier.weight(1f),
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Password),
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = Morningstar.Void,
+                            unfocusedContainerColor = Morningstar.Void,
+                            focusedTextColor = Morningstar.Bone,
+                            unfocusedTextColor = Morningstar.Bone,
+                            cursorColor = Morningstar.Info,
+                            focusedIndicatorColor = Morningstar.Crimson,
+                            unfocusedIndicatorColor = Color.Transparent,
+                            disabledIndicatorColor = Color.Transparent
+                        ),
+                        placeholder = { Text("Proxy key (empty clears; blank field keeps saved key only if URL unchanged)", color = Morningstar.Whisper) }
+                    )
+                    Button(
+                        onClick = {
+                            val url = litellmProxyUrlText.trim()
+                            val urlOk = AppConfig.write(context, AppConfig.LITELLM_PROXY_URL, url)
+                            val keyOk = if (litellmProxyKeyText.isNotBlank() || url.isEmpty()) {
+                                NemotronClient(context).saveProxyKey(litellmProxyKeyText)
+                            } else true
+                            litellmStatusText = when {
+                                !urlOk || !keyOk -> "SAVE FAILED"
+                                url.isEmpty() -> "DIRECT NVIDIA (default)"
+                                else -> "PROXY ROUTING ON"
+                            }
+                            litellmProxyKeyText = ""
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Morningstar.Blood,
+                            contentColor = Morningstar.Bone
+                        )
+                    ) { Text("SAVE", fontSize = 12.sp, fontFamily = Morningstar.Body, fontWeight = FontWeight.Bold) }
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                SystemStatusRow("LiteLLM", litellmStatusText, if (litellmStatusText == "SAVE FAILED") Morningstar.Warning else Morningstar.Success)
             }
         }
 
