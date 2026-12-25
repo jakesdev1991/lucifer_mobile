@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lucifer.mobile.ui.effects.rememberBreathingAmount
+import com.lucifer.mobile.ui.theme.BlackCathedral
 import com.lucifer.mobile.ui.theme.Morningstar
 
 data class TabItem(
@@ -70,7 +71,7 @@ fun AnimatedTabBar(
     val breath = rememberBreathingAmount(min = 0.55f, max = 1f, periodMillis = 3_400)
 
     Column(modifier = modifier.fillMaxWidth()) {
-        // Hairline ceiling: the bar is a shelf, not a bubble.
+        // Gilded hairline ceiling: the bar is a shelf engraved into the cathedral, not a bubble.
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -78,8 +79,9 @@ fun AnimatedTabBar(
                 .background(
                     Brush.horizontalGradient(
                         0f to Color.Transparent,
-                        0.15f to Morningstar.Edge,
-                        0.6f to Morningstar.EdgeQuiet,
+                        0.15f to BlackCathedral.HairlineGilded,
+                        0.5f to BlackCathedral.FiligreeHi,
+                        0.85f to BlackCathedral.HairlineGilded,
                         1f to Color.Transparent
                     )
                 )
@@ -90,7 +92,8 @@ fun AnimatedTabBar(
                 .height(68.dp)
                 .background(
                     Brush.verticalGradient(
-                        0f to Morningstar.Obsidian.copy(alpha = 0.92f),
+                        0f to BlackCathedral.MarbleDeep,
+                        0.45f to Morningstar.Obsidian,
                         1f to Morningstar.Void
                     )
                 )
@@ -147,7 +150,7 @@ fun AnimatedTabBar(
                             imageVector = tab.icon,
                             contentDescription = tab.label,
                             tint = if (isSelected) {
-                                Morningstar.Bone
+                                Morningstar.Gilded
                             } else {
                                 Morningstar.Ash.copy(alpha = iconAlpha)
                             },

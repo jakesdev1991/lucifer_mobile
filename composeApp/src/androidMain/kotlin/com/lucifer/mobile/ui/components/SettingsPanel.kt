@@ -360,7 +360,7 @@ fun AnimatedSettingsPanel(
             )
             TextField(
                 value = soulMdText,
-                onValueChange = { soulMdText = it.take(16_000) },
+                onValueChange = { soulMdText = it.take(32_000) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(120.dp),

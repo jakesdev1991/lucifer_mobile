@@ -120,7 +120,7 @@ fun main() {
     test("normalize strips NULs, unifies newlines, and caps length") {
         val raw = "a\r\nb\u0000c\r\nd   "
         eq(PromptRules.normalize(raw, PromptKind.SOUL), "a\nbc\nd", "normalized")
-        eq(PromptRules.normalize("x".repeat(20_000), PromptKind.SOUL).length, PromptRules.MAX_SOUL_CHARS, "capped")
+        eq(PromptRules.normalize("x".repeat(40_000), PromptKind.SOUL).length, PromptRules.MAX_SOUL_CHARS, "capped")
     }
 
     test("validation rejects short bodies and obvious credentials") {

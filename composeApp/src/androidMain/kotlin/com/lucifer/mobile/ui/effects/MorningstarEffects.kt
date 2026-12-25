@@ -50,8 +50,21 @@ import androidx.compose.ui.unit.dp
 import com.lucifer.mobile.ui.theme.ShardShape
 import com.lucifer.mobile.ui.theme.shard
 import com.lucifer.mobile.ui.theme.EmberField
+import com.lucifer.mobile.ui.theme.BlackCathedral
 import com.lucifer.mobile.ui.theme.Morningstar
 import kotlin.math.min
+
+/**
+ * Layered obsidian backdrop: smoked marble at the top falling into true black. Replaces flat
+ * `background(Morningstar.Void)` on primary screens so panels sit on strata, not a void.
+ */
+fun Modifier.cathedralBackdrop(): Modifier = this.background(
+    Brush.verticalGradient(
+        0f to Color(0xFF121017),
+        0.38f to BlackCathedral.MarbleDeep,
+        1f to Morningstar.Void
+    )
+)
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // GLASS
@@ -82,6 +95,29 @@ fun Modifier.glassSurface(
             0f to accent.copy(alpha = (accent.alpha * 1.4f).coerceAtMost(1f)),
             0.55f to accent.copy(alpha = accent.alpha * 0.6f),
             1f to Color.White.copy(alpha = 0.04f)
+        ),
+        shape = shape
+    )
+
+/**
+ * Recessed engraved well for terminal/log output: true-black interior, faint top catch-light,
+ * chamfered edge. The concave counterpart to [glassSurface].
+ */
+fun Modifier.shardWell(shape: Shape): Modifier = this
+    .clip(shape)
+    .background(Morningstar.Well)
+    .background(
+        Brush.verticalGradient(
+            0f to Color.White.copy(alpha = 0.035f),
+            0.18f to Color.Transparent
+        )
+    )
+    .border(
+        width = 1.dp,
+        brush = Brush.verticalGradient(
+            0f to BlackCathedral.Hairline,
+            0.6f to Color(0x0AFFFFFF),
+            1f to Color.Transparent
         ),
         shape = shape
     )

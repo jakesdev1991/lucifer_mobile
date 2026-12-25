@@ -116,6 +116,9 @@ import com.lucifer.mobile.workflows.WorkflowTaskStatus
 import com.lucifer.mobile.workflows.WorkflowTaskStore
 import com.lucifer.mobile.workflows.WorkflowTransitions
 import com.lucifer.mobile.ui.components.TabItem
+import com.lucifer.mobile.ui.components.HubSelector
+import com.lucifer.mobile.ui.components.HubEntry
+import com.lucifer.mobile.ui.components.CapabilityCatalog
 import com.lucifer.mobile.ui.theme.LuciferColors
 import com.lucifer.mobile.ui.theme.LuciferTheme
 import kotlinx.coroutines.CoroutineScope
@@ -126,6 +129,17 @@ import kotlinx.coroutines.withContext
 import android.util.AtomicFile
 import com.lucifer.mobile.config.AppConfig
 import java.io.File
+
+private const val SURFACE_TOOLS_CATALOG = 100
+
+/** Map a legacy 0-10 tab index (as stored in lucifer_tab intents) to (hubTopTab, legacySurface). */
+private fun hubForLegacyTab(legacy: Int): Pair<Int, Int> = when (legacy) {
+    0, 6, 7, 8, 9 -> 0 to legacy   // WORK: Terminal, Heartbeat, Work, Recover, Agents
+    1, 2, 4, 10 -> 1 to legacy    // VAULT: Memory, Skills, Wallet, World
+    5 -> 2 to 5                   // TOOLS: Browser
+    3 -> 3 to 3                   // Settings stays a top-level tab
+    else -> 0 to 0
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
@@ -1045,10 +1059,29 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                var selectedTab by remember { mutableStateOf(intent?.getIntExtra("lucifer_tab", 0) ?: 0) }
+                val initialLegacyTab = intent?.getIntExtra("lucifer_tab", 0) ?: 0
+                val initialHub = hubForLegacyTab(initialLegacyTab)
+                var selectedTab by remember { mutableStateOf(initialHub.first) }
+                var workSurface by remember { mutableStateOf(if (initialHub.first == 0) initialHub.second else 0) }
+                var vaultSurface by remember { mutableStateOf(if (initialHub.first == 1) initialHub.second else 1) }
+                var toolsSurface by remember { mutableStateOf(if (initialHub.first == 2) initialHub.second else 5) }
+                val activeSurface = when (selectedTab) {
+                    0 -> workSurface
+                    1 -> vaultSurface
+                    2 -> toolsSurface
+                    else -> 3
+                }
+                fun openSurface(legacy: Int) {
+                    if (legacy == 3) { selectedTab = 3; return }
+                    when (hubForLegacyTab(legacy).first) {
+                        0 -> { workSurface = legacy; selectedTab = 0 }
+                        1 -> { vaultSurface = legacy; selectedTab = 1 }
+                        else -> { toolsSurface = legacy; selectedTab = 2 }
+                    }
+                }
 
-                LaunchedEffect(selectedTab) {
-                    if (selectedTab == 10) {
+                LaunchedEffect(activeSurface) {
+                    if (activeSurface == 10) {
                         refreshWorld(null)
                         refreshVerifier(message = null, issuedToken = null, vaultSecret = null)
                     }
@@ -1079,24 +1112,49 @@ class MainActivity : ComponentActivity() {
                                 selectedTab = selectedTab,
                                 onTabSelected = { selectedTab = it },
                                 tabs = listOf(
-                                    TabItem("Terminal", Icons.Filled.Terminal),
-                                    TabItem("Memory", Icons.Filled.Memory),
-                                    TabItem("Skills", Icons.Filled.Psychology),
-                                    TabItem("Settings", Icons.Filled.Settings),
-                                    TabItem("Wallet", Icons.Filled.AccountBalanceWallet),
-                                    TabItem("Browser", Icons.Filled.Language),
-                                    TabItem("Heartbeat", Icons.Filled.Psychology),
                                     TabItem("Work", Icons.Filled.Build),
-                                    TabItem("Recover", Icons.Filled.Autorenew),
-                                    TabItem("Agents", Icons.Filled.Face),
-                                    TabItem("World", Icons.Filled.Public)
+                                    TabItem("Vault", Icons.Filled.Memory),
+                                    TabItem("Tools", Icons.Filled.Terminal),
+                                    TabItem("Settings", Icons.Filled.Settings)
                                 )
                             )
 
+                            when (selectedTab) {
+                                0 -> HubSelector(
+                                    entries = listOf(
+                                        HubEntry(0, "Terminal"),
+                                        HubEntry(7, "Work"),
+                                        HubEntry(8, "Recover"),
+                                        HubEntry(6, "Heartbeat"),
+                                        HubEntry(9, "Agents")
+                                    ),
+                                    selectedId = workSurface,
+                                    onSelect = { workSurface = it }
+                                )
+                                1 -> HubSelector(
+                                    entries = listOf(
+                                        HubEntry(1, "Memory"),
+                                        HubEntry(2, "Skills"),
+                                        HubEntry(4, "Wallet"),
+                                        HubEntry(10, "World")
+                                    ),
+                                    selectedId = vaultSurface,
+                                    onSelect = { vaultSurface = it }
+                                )
+                                2 -> HubSelector(
+                                    entries = listOf(
+                                        HubEntry(5, "Browser"),
+                                        HubEntry(SURFACE_TOOLS_CATALOG, "Catalog")
+                                    ),
+                                    selectedId = toolsSurface,
+                                    onSelect = { toolsSurface = it }
+                                )
+                            }
+
                             // The Fall: every panel switch enters from above with weight, never a cut.
-                            androidx.compose.runtime.key(selectedTab) {
+                            androidx.compose.runtime.key(activeSurface) {
                                 FallIn(modifier = Modifier.fillMaxSize()) {
-                                    when (selectedTab) {
+                                    when (activeSurface) {
                                         0 -> AnimatedTerminal(
                                             modifier = Modifier.fillMaxSize(),
                                             outputLines = terminalLines,
@@ -1240,7 +1298,7 @@ class MainActivity : ComponentActivity() {
                                                                 isProcessing = false
                                                             }
                                                             is ChatRoute.OpenPanel -> withContext(Dispatchers.Main) {
-                                                                selectedTab = when (route.panel) {
+                                                                openSurface(when (route.panel) {
                                                                     "terminal" -> 0
                                                                     "memory" -> 1
                                                                     "skills" -> 2
@@ -1253,7 +1311,7 @@ class MainActivity : ComponentActivity() {
                                                                     "workflow", "workflows" -> 7
                                                                     "recover", "recovery" -> 8
                                                                     else -> 0
-                                                                }
+                                                                })
                                                                 appendTerminalLines(listOf("[PANEL] Opening Lucifer's ${route.panel} panel."))
                                                                 isProcessing = false
                                                             }
@@ -1347,10 +1405,10 @@ class MainActivity : ComponentActivity() {
                                                 }
                                             },
                                             onSoulMdEdit = { saveSoulPrompt(it) },
-                                            onAgentPanelOpen = { selectedTab = 9 },
-                                            onWorldPanelOpen = { selectedTab = 10 },
-                                            onManageWallets = { selectedTab = 4 },
-                                            onHeartbeatOpen = { selectedTab = 6 },
+                                            onAgentPanelOpen = { openSurface(9) },
+                                            onWorldPanelOpen = { openSurface(10) },
+                                            onManageWallets = { openSurface(4) },
+                                            onHeartbeatOpen = { openSurface(6) },
                                             biometricStatus = biometricStatus,
                                             onExportBundle = {
                                                 val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US)
@@ -1841,6 +1899,7 @@ class MainActivity : ComponentActivity() {
                                             verifier = verifierState,
                                             onVerifier = { command -> runVerifier(command) }
                                         )
+                                        SURFACE_TOOLS_CATALOG -> CapabilityCatalog(modifier = Modifier.fillMaxSize())
                                     }
                                 }
                             }
