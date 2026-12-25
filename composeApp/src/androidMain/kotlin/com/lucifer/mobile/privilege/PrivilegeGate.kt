@@ -11,8 +11,8 @@ import com.lucifer.mobile.config.AppConfig
  * One-tap enable in Settings flips these as part of the same tap.
  */
 object PrivilegeGate {
-    const val SHIZUKU_FLAG = "config/privilege_shizuku_enabled.txt"
-    const val OWNER_FLAG = "config/privilege_owner_enabled.txt"
+    private val SHIZUKU_FLAG get() = AppConfig.PRIVILEGE_SHIZUKU_ENABLED
+    private val OWNER_FLAG get() = AppConfig.PRIVILEGE_OWNER_ENABLED
 
     fun shizukuEnabled(context: Context): Boolean = AppConfig.readFlag(context, SHIZUKU_FLAG, false)
     fun ownerEnabled(context: Context): Boolean = AppConfig.readFlag(context, OWNER_FLAG, false)

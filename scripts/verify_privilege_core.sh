@@ -53,6 +53,7 @@ mapfile -t JAR_ARGS < <(android_surface_classpath)
 "$KOTLINC_BIN" ${JAR_ARGS[@]+"${JAR_ARGS[@]}"} "${SURFACE[@]}" \
   "$SRC/privilege/PrivilegeCore.kt" "$SRC/privilege/DhizukuBridge.kt" \
   "$SRC/privilege/LocalOwnerOps.kt" "$SRC/privilege/PrivilegeRouter.kt" \
+  "$SRC/privilege/PrivilegeGate.kt" "$SRC/config/AppConfig.kt" \
   "$SRC/world/WorldCore.kt" "$SRC/world/WorldManager.kt" \
   -d "$OUT/adapters-check" -nowarn
 echo "adapter type-check passed (the Android surface only; the Binder calls and the panel are unverified)"

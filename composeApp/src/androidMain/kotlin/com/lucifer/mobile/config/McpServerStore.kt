@@ -10,7 +10,7 @@ import org.json.JSONObject
  * names a [com.lucifer.mobile.security.KeyVault] entry, resolved at call time.
  */
 object McpServerStore {
-    const val FILE = "config/mcp_servers.json"
+    private val FILE get() = AppConfig.MCP_SERVERS
     private val NAME = Regex("^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
     data class Server(val name: String, val url: String, val keyRef: String)

@@ -19,6 +19,7 @@ open class Context {
     val packageName: String = "com.lucifer.mobile"
     val packageManager: PackageManager = PackageManager()
     val applicationContext: Context get() = this
+    val filesDir: java.io.File = java.io.File("/tmp")
     fun startActivity(intent: Intent) {}
     fun getSharedPreferences(name: String, mode: Int): SharedPreferences = SharedPreferences()
     fun <T> getSystemService(serviceClass: Class<T>): T? = null
