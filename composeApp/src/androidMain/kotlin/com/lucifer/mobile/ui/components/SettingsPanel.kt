@@ -920,6 +920,12 @@ fun AnimatedSettingsPanel(
             }
         }
 
+        // Pre-Pixel pages: routing order/test, named keystore, owner-added MCP, one-tap privilege.
+        LiteLlmRoutingCard()
+        KeystoreCard()
+        McpServersCard()
+        PrivilegeEnableCard()
+
         // Wallet manager (EVM-only; there is no Solana connector in this build)
         SettingsCard(title = "WALLET & NETWORK", icon = { Icon(Icons.Filled.CloudDownload, contentDescription = "Wallet", tint = Morningstar.Success, modifier = Modifier.size(24.dp)) }) {
             Text(

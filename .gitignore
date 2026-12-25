@@ -17,3 +17,6 @@ mcp/.env
 mcp/models/
 mcp/memory/Lucifer_Memory.md
 __pycache__/
+
+# First-run provisioning bundle: owner build only, never commit
+composeApp/src/androidMain/assets/provisioning.json

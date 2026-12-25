@@ -45,6 +45,13 @@ object AppConfig {
     const val LLM_MODEL = "config/llm_model.txt"
     /** Optional LiteLLM proxy base URL (e.g. http://127.0.0.1:4000). Unset = direct NVIDIA. */
     const val LITELLM_PROXY_URL = "config/litellm_proxy_url.txt"
+    /** Owner-edited proxy model routing order, one alias per line. Unset = built-in default. */
+    const val LITELLM_MODEL_ORDER = "config/litellm_model_order.txt"
+    /** Owner-added MCP servers (name/url/key-reference only, never secret values). */
+    const val MCP_SERVERS = "config/mcp_servers.json"
+    /** Owner enablement toggles for privileged providers; absent = off. */
+    const val PRIVILEGE_SHIZUKU_ENABLED = "config/privilege_shizuku_enabled.txt"
+    const val PRIVILEGE_OWNER_ENABLED = "config/privilege_owner_enabled.txt"
     const val SKILL_SYNTH_ENABLED = "config/skill_synth_enabled.txt"
     const val EGRESS_TRANSPORT = "config/egress_transport.txt"
     const val EGRESS_PROXY = "config/egress_proxy.txt"
