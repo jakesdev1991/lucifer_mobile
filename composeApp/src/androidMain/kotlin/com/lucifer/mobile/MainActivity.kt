@@ -146,6 +146,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        com.lucifer.mobile.security.FirstRunProvisioning.seedIfNeeded(this)
 
         setContent {
             LuciferTheme {
