@@ -31,8 +31,24 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            val props = java.util.Properties()
+            val f = rootProject.file("local.properties")
+            if (f.exists()) f.inputStream().use { props.load(it) }
+            val ks = props.getProperty("lucifer.keystore")
+            if (ks != null) {
+                storeFile = file(ks)
+                storePassword = props.getProperty("lucifer.keystore.password")
+                keyAlias = props.getProperty("lucifer.key.alias", "lucifer-mobile")
+                keyPassword = props.getProperty("lucifer.keystore.password")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
