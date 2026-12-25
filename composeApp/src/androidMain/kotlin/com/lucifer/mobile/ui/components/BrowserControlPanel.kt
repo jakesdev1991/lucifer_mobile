@@ -14,14 +14,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -40,6 +45,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.lucifer.mobile.browser.BrowserAction
 import com.lucifer.mobile.browser.BrowserPolicy
 import com.lucifer.mobile.browser.InteractiveBrowser
+import com.lucifer.mobile.browser.SiteCredentialStore
 import com.lucifer.mobile.browser.SiteWriteConsent
 import com.lucifer.mobile.data.browser.LuciferBrowser
 import com.lucifer.mobile.privacy.TorRuntime
@@ -75,6 +81,7 @@ fun BrowserControlPanel(
     val browser = remember(context) { LuciferBrowser(context.applicationContext) }
     val interactive = remember(context) { InteractiveBrowser(context.applicationContext) }
     val consent = remember(context) { SiteWriteConsent(context.applicationContext) }
+    val credentials = remember(context) { SiteCredentialStore(context.applicationContext) }
     val scope = rememberCoroutineScope()
 
     var interactiveOn by remember { mutableStateOf(true) }
@@ -173,7 +180,8 @@ fun BrowserControlPanel(
                 statusLine = statusLine,
                 onStatusLine = { statusLine = it },
                 scope = scope,
-                consent = consent
+                consent = consent,
+                credentials = credentials
             )
         } else {
             Text(
@@ -252,13 +260,20 @@ private fun ColumnScope.InteractiveBrowserPane(
     statusLine: String,
     onStatusLine: (String) -> Unit,
     scope: kotlinx.coroutines.CoroutineScope,
-    consent: SiteWriteConsent
+    consent: SiteWriteConsent,
+    credentials: SiteCredentialStore
 ) {
     var consentTick by remember { mutableStateOf(0) }
+    var credTick by remember { mutableStateOf(0) }
+    var showSaveLogin by remember { mutableStateOf(false) }
+    var loginUser by remember { mutableStateOf("") }
+    var loginPass by remember { mutableStateOf("") }
     val currentHost = SiteWriteConsent.hostFor(snapshot.url) ?: SiteWriteConsent.hostFor(url)
     // consentTick invalidates this read after a grant/revoke so the banner updates in place.
     @Suppress("UNUSED_VARIABLE") val consentVersion = consentTick
     val writesGranted = consent.isGranted(currentHost)
+    @Suppress("UNUSED_VARIABLE") val credVersion = credTick
+    val savedLogin = if (currentHost != null) credentials.credentials(currentHost) else null
 
     Text(
         "JavaScript, cookies and sign-in, in a real WebView. It opens its own sockets: it is NOT in the " +
@@ -355,6 +370,114 @@ private fun ColumnScope.InteractiveBrowserPane(
                     .padding(horizontal = 6.dp, vertical = 4.dp)
             )
         }
+    }
+
+    suspend fun fillLogin() {
+        val host = currentHost ?: return
+        val creds = credentials.credentials(host) ?: return
+        val u = org.json.JSONObject.quote(creds.first)
+        val p = org.json.JSONObject.quote(creds.second)
+        val js = "(function(){" +
+            "var u=document.querySelector(\"input[type=email],input[type=text],input[name*='user' i],input[name*='email' i],input[name*='login' i],#username,#email\");" +
+            "var p=document.querySelector(\"input[type=password]\");" +
+            "var t=[];" +
+            "if(u){u.focus();u.value=$u;u.dispatchEvent(new Event('input',{bubbles:true}));t.push('user')}" +
+            "if(p){p.focus();p.value=$p;p.dispatchEvent(new Event('input',{bubbles:true}));t.push('pass')}" +
+            "return t.length?t.join('+'):'none';})()"
+        val result = interactive.evaluate(js).trim('"')
+        onStatusLine(
+            when (result) {
+                "user+pass" -> "Filled the saved login for $host. Review it, then submit the form."
+                "user" -> "Filled the username; no password field found."
+                "pass" -> "Filled the password; no username field found."
+                else -> "No login fields found on this page."
+            }
+        )
+    }
+
+    if (currentHost != null) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (savedLogin != null) {
+                Text("LOGIN SAVED AS ${savedLogin.first}", style = Morningstar.overline(9).copy(color = Morningstar.Bone), modifier = Modifier.weight(1f))
+                Button(
+                    onClick = {
+                        if (writesGranted) {
+                            scope.launch { fillLogin() }
+                        } else {
+                            onStatusLine("Writes aren't granted on $currentHost yet — grant them (any write prompt) and fill again.")
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Morningstar.GlassRaised, contentColor = Morningstar.Bone),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                ) { Text("FILL LOGIN", fontSize = 10.sp) }
+                Text(
+                    "FORGET",
+                    style = Morningstar.overline(9).copy(color = Morningstar.Crimson),
+                    modifier = Modifier
+                        .clickable {
+                            credentials.delete(currentHost)
+                            credTick++
+                            onStatusLine("Forgot the saved login for $currentHost.")
+                        }
+                        .padding(horizontal = 4.dp, vertical = 6.dp)
+                )
+            } else {
+                Text("No login saved for this site", color = Morningstar.Ash, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                Text(
+                    "SAVE LOGIN",
+                    style = Morningstar.overline(9).copy(color = Morningstar.Gilded),
+                    modifier = Modifier
+                        .clickable { showSaveLogin = true }
+                        .padding(horizontal = 4.dp, vertical = 6.dp)
+                )
+            }
+        }
+    }
+
+    if (showSaveLogin && currentHost != null) {
+        AlertDialog(
+            onDismissRequest = { showSaveLogin = false; loginPass = "" },
+            title = { Text("Save login for $currentHost") },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = loginUser,
+                        onValueChange = { loginUser = it },
+                        singleLine = true,
+                        label = { Text("Username / email") }
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = loginPass,
+                        onValueChange = { loginPass = it },
+                        singleLine = true,
+                        label = { Text("Password") },
+                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (loginUser.isNotBlank() && loginPass.isNotBlank()) {
+                        if (credentials.save(currentHost, loginUser.trim(), loginPass)) {
+                            credTick++
+                            onStatusLine("Login saved for $currentHost (encrypted at rest).")
+                        } else {
+                            onStatusLine("Could not save the login.")
+                        }
+                        showSaveLogin = false
+                        loginPass = ""
+                    }
+                }) { Text("SAVE") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSaveLogin = false; loginPass = "" }) { Text("CANCEL") }
+            }
+        )
     }
 
     suspend fun executeAction(action: BrowserAction) {
