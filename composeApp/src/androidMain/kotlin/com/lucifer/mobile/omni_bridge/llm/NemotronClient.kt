@@ -52,6 +52,13 @@ class NemotronClient(private val context: Context) {
             "nvidia/llama-3.1-nemotron-70b-instruct"
         )
 
+        /** Default proxy aliases, tried in order when a LiteLLM URL is set and
+         *  the owner has not saved their own order in Settings. */
+        val DEFAULT_PROXY_ORDER = listOf(
+            "nemotron-550b", "glm-5.3", "kimi-k3", "deepseek-v4-pro",
+            "deepseek-v4-flash", "minimax-3.0", "llama-3.1-70b"
+        )
+
         private val KEY_FILE get() = AppConfig.NVIDIA_KEY
         private val MODEL_FILE get() = AppConfig.LLM_MODEL
 
@@ -106,7 +113,7 @@ class NemotronClient(private val context: Context) {
 
         // Retrieve local episodic memories first; optional Drive retrieval may add more context online.
         val preparedMessages = prepareMessages(messages)
-        val models = modelChain()
+        val models = if (route.viaProxy) proxyModelOrder() else modelChain()
         var lastErr = "unknown"
         for (m in models) {
             for (key in keys) {
@@ -338,6 +345,55 @@ class NemotronClient(private val context: Context) {
         // "auto" is the explicit opt-out: an override is a single model, anything else is the chain.
         val override = AppConfig.readText(context, MODEL_FILE)
         return if (override != null && override != "auto") listOf(override) else MODEL_CHAIN
+    }
+
+    /** Owner-edited routing order from Settings; blank/unset = [DEFAULT_PROXY_ORDER]. */
+    fun proxyModelOrder(): List<String> {
+        val saved = AppConfig.readText(context, AppConfig.LITELLM_MODEL_ORDER)
+            ?.lines()?.map { it.trim() }?.filter { it.isNotEmpty() }
+        return saved?.takeIf { it.isNotEmpty() } ?: DEFAULT_PROXY_ORDER
+    }
+
+    /**
+     * Settings test-connection: GET /v1/models on the configured proxy with the
+     * stored proxy key. Reports status, latency and model count; the key is
+     * never displayed or logged. Blocking I/O; call on Dispatchers.IO.
+     */
+    fun probeProxy(): String {
+        val proxy = AppConfig.readText(context, AppConfig.LITELLM_PROXY_URL)
+            ?: return "No proxy URL set — direct NVIDIA is in use. Set the URL above first."
+        val base = proxy.trimEnd('/')
+        if (!base.startsWith("http://") && !base.startsWith("https://")) {
+            return "Proxy URL is not a valid http(s) URL. Nothing was sent."
+        }
+        val modelsUrl = when {
+            base.endsWith("/chat/completions") -> base.removeSuffix("/chat/completions") + "/models"
+            base.endsWith("/v1") -> "$base/models"
+            else -> "$base/v1/models"
+        }
+        val key = SecretStore.read(context, AppConfig.LITELLM_PROXY_KEY)?.trim().orEmpty()
+        val started = System.currentTimeMillis()
+        val reply = EgressHttp.exchange(
+            EgressHttp.Request(
+                url = modelsUrl, userInitiated = true, expected = EgressClass.MODEL,
+                method = "GET",
+                headers = (if (key.isEmpty()) emptyMap() else mapOf("Authorization" to "Bearer $key")) +
+                    mapOf("Accept" to "application/json"),
+                connectTimeoutMs = 10_000, readTimeoutMs = 15_000
+            )
+        )
+        val ms = System.currentTimeMillis() - started
+        if (reply.status == 0) return "Proxy unreachable (${ms} ms): ${reply.refusal("the proxy probe")}"
+        val count = try {
+            JSONObject(reply.text()).optJSONArray("data")?.length()
+        } catch (_: Exception) { null }
+        return when {
+            reply.status == 200 && count != null -> "Proxy OK · HTTP 200 · ${ms} ms · $count model(s) listed."
+            reply.status == 200 -> "Proxy answered · HTTP 200 · ${ms} ms (model list unparsable)."
+            reply.status == 401 || reply.status == 403 ->
+                "Proxy rejected the key · HTTP ${reply.status} · ${ms} ms. Check the proxy key above."
+            else -> "Proxy answered · HTTP ${reply.status} · ${ms} ms."
+        }
     }
 
     private fun persistPreferred(model: String) {

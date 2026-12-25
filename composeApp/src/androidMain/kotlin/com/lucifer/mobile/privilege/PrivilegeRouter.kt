@@ -81,6 +81,11 @@ class PrivilegeRouter(private val context: Context) {
                 headline = "Not run: \"${op.label}\" was not confirmed."
             )
         }
+        // Owner enablement gate (default off): capability existing is not consent to use it.
+        PrivilegeGate.refusal(context, op)?.let { reason ->
+            record(op, Provider.NONE, false, reason)
+            return PrivilegeOutcome(false, Provider.NONE, reason)
+        }
         val plan = PrivilegeCommands.plan(op)
         plan.refusal?.let { reason ->
             record(op, Provider.NONE, false, reason)

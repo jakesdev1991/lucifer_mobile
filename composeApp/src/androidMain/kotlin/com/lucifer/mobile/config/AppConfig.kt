@@ -45,6 +45,8 @@ object AppConfig {
     const val LLM_MODEL = "config/llm_model.txt"
     /** Optional LiteLLM proxy base URL (e.g. http://127.0.0.1:4000). Unset = direct NVIDIA. */
     const val LITELLM_PROXY_URL = "config/litellm_proxy_url.txt"
+    /** Owner-edited proxy model routing order, one alias per line. Unset = built-in default. */
+    const val LITELLM_MODEL_ORDER = "config/litellm_model_order.txt"
     const val SKILL_SYNTH_ENABLED = "config/skill_synth_enabled.txt"
     const val EGRESS_TRANSPORT = "config/egress_transport.txt"
     const val EGRESS_PROXY = "config/egress_proxy.txt"
