@@ -140,4 +140,37 @@ object LocalOwnerOps {
     } catch (_: Exception) {
         emptyList()
     }
+
+    fun installExistingPackage(context: Context, pkg: String): Result {
+        if (!PrivilegeCommands.validPackage(pkg)) return Result(false, "Enter a valid Android package name.")
+        val manager = dpm(context) ?: return Result(false, "DevicePolicyManager is unavailable on this build.")
+        return try {
+            val applied = manager.installExistingPackage(admin(context), pkg)
+            Result(applied, "Installed existing $pkg.")
+        } catch (error: Exception) {
+            Result(false, "installExistingPackage refused: ${error.message ?: error.javaClass.simpleName}")
+        }
+    }
+
+    fun clearUserRestriction(context: Context, key: String): Result {
+        val manager = dpm(context) ?: return Result(false, "DevicePolicyManager is unavailable on this build.")
+        return try {
+            manager.clearUserRestriction(admin(context), key)
+            Result(true, "Cleared restriction $key.")
+        } catch (error: Exception) {
+            Result(false, "clearUserRestriction refused: ${error.message ?: error.javaClass.simpleName}")
+        }
+    }
+
+    fun setLockTaskPackages(context: Context, pkg: String, lockTask: Boolean): Result {
+        if (!PrivilegeCommands.validPackage(pkg)) return Result(false, "Enter a valid Android package name.")
+        val manager = dpm(context) ?: return Result(false, "DevicePolicyManager is unavailable on this build.")
+        return try {
+            val packages = if (lockTask) arrayOf(pkg) else emptyArray()
+            manager.setLockTaskPackages(admin(context), packages)
+            Result(true, "${if (lockTask) "Lock" else "Unlock"} task $pkg.")
+        } catch (error: Exception) {
+            Result(false, "setLockTaskPackages refused: ${error.message ?: error.javaClass.simpleName}")
+        }
+    }
 }

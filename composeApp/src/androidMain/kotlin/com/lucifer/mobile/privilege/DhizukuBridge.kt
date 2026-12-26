@@ -210,6 +210,30 @@ object DhizukuBridge {
         "wipeData"
     )
 
+    /** Dhizuku's own device-admin component name, used as the admin param on the Dhizuku Binder path. */
+    fun ownerComponent(context: Context): ComponentName? {
+        return try {
+            val api = apiClass() ?: return null
+            val method = api.getMethod("getOwnerComponent")
+            val result = method.invoke(null)
+            if (result == null) return null
+            when (result) {
+                is android.content.ComponentName -> result
+                is String -> {
+                    val parts = result.split("/")
+                    if (parts.size == 2) ComponentName(parts[0], parts[1]) else null
+                }
+                else -> null
+            }
+        } catch (_: NoSuchMethodException) {
+            // Dhizuku builds without this method: fall back to the known admin receiver.
+            ComponentName(PACKAGE, "com.rosan.dhizuku.server.DhizukuDAReceiver")
+        } catch (error: Throwable) {
+            Log.w(TAG, "ownerComponent failed: ${error.message}")
+            null
+        }
+    }
+
     /** Owner-side helpers, each returning a readable result instead of throwing. */
     fun setApplicationHidden(admin: ComponentName, pkg: String, hidden: Boolean, userId: Int): Result<Any?> =
         ownerCall("setApplicationHidden", admin, pkg, hidden, userId)
@@ -224,6 +248,17 @@ object DhizukuBridge {
         state: Int,
         userId: Int
     ): Result<Any?> = ownerCall("setPermissionGrantState", admin, pkg, permission, state, userId)
+
+    fun installExistingPackage(admin: ComponentName, pkg: String, userId: Int): Result<Any?> =
+        ownerCall("installExistingPackage", admin, pkg, userId)
+
+    fun setUserRestriction(admin: ComponentName, key: String, add: Boolean, userId: Int): Result<Any?> =
+        if (add) ownerCall("setUserRestriction", admin, key, null, userId)
+        else ownerCall("clearUserRestriction", admin, key, userId)
+
+    fun setLockTaskPackages(admin: ComponentName, pkg: String, lockTask: Boolean, userId: Int): Result<Any?> =
+        if (lockTask) ownerCall("setLockTaskPackages", admin, arrayOf(pkg), userId)
+        else ownerCall("setLockTaskPackages", admin, emptyArray<String>(), userId)
 
     /**
      * Android's hidden-API policy can close the door on `IDevicePolicyManager` for apps that merely

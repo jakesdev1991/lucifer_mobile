@@ -143,6 +143,18 @@ class PrivilegeRouter(private val context: Context) {
                 result = ownerPermission(op, provider)
                 detail = listOf("setPermissionGrantState(${op.pkg}, ${op.permission}, user=${op.userId})")
             }
+            is PrivilegeOp.OwnerInstallExisting -> {
+                result = ownerInstallExisting(op, provider)
+                detail = listOf("installExistingPackage(${op.pkg}, user=${op.userId})")
+            }
+            is PrivilegeOp.OwnerUserRestriction -> {
+                result = ownerUserRestriction(op, provider)
+                detail = listOf("${if (op.add) "setUserRestriction" else "clearUserRestriction"}(${op.key}, user=${op.userId})")
+            }
+            is PrivilegeOp.OwnerLockTask -> {
+                result = ownerLockTask(op, provider)
+                detail = listOf("setLockTaskPackages(${op.pkg}, lockTask=${op.lockTask}, user=${op.userId})")
+            }
             else -> {
                 val message = "That request is not a device-owner call."
                 record(op, provider, false, message)
@@ -158,40 +170,85 @@ class PrivilegeRouter(private val context: Context) {
         return PrivilegeOutcome(ok, provider, message, detail)
     }
 
-    private fun ownerHide(op: PrivilegeOp.OwnerHidden, provider: Provider): Result<*> =
+    private fun ownerHide(op: PrivilegeOp.OwnerHidden, provider: Provider): Result<*> {
         if (provider == Provider.LUCIFER_OWNER) {
             val local = LocalOwnerOps.setApplicationHidden(context, op.pkg, op.hidden, op.userId)
-            if (local.ok) Result.success(Unit) else Result.failure(IllegalStateException(local.message))
+            return if (local.ok) Result.success(Unit) else Result.failure<Unit>(IllegalStateException(local.message))
         } else {
-            DhizukuBridge.setApplicationHidden(LocalOwnerOps.admin(context), op.pkg.trim(), op.hidden, op.userId)
+            val admin = DhizukuBridge.ownerComponent(context)
+            if (admin == null) return Result.failure<Unit>(IllegalStateException("Dhizuku owner component unavailable."))
+            return DhizukuBridge.setApplicationHidden(admin, op.pkg.trim(), op.hidden, op.userId)
         }
+    }
 
-    private fun ownerSuspend(op: PrivilegeOp.OwnerSuspended, provider: Provider): Result<*> =
+    private fun ownerSuspend(op: PrivilegeOp.OwnerSuspended, provider: Provider): Result<*> {
         if (provider == Provider.LUCIFER_OWNER) {
             val local = LocalOwnerOps.setPackagesSuspended(context, op.pkg, op.suspended, op.userId)
-            if (local.ok) Result.success(Unit) else Result.failure(IllegalStateException(local.message))
+            return if (local.ok) Result.success(Unit) else Result.failure<Unit>(IllegalStateException(local.message))
         } else {
-            DhizukuBridge.setPackagesSuspended(LocalOwnerOps.admin(context), op.pkg.trim(), op.suspended, op.userId)
+            val admin = DhizukuBridge.ownerComponent(context)
+            if (admin == null) return Result.failure<Unit>(IllegalStateException("Dhizuku owner component unavailable."))
+            return DhizukuBridge.setPackagesSuspended(admin, op.pkg.trim(), op.suspended, op.userId)
         }
+    }
 
-    private fun ownerPermission(op: PrivilegeOp.OwnerPermission, provider: Provider): Result<*> =
+    private fun ownerPermission(op: PrivilegeOp.OwnerPermission, provider: Provider): Result<*> {
         if (provider == Provider.LUCIFER_OWNER) {
             val local = LocalOwnerOps.setPermissionGrantState(context, op.pkg, op.permission, op.granted)
-            if (local.ok) Result.success(Unit) else Result.failure(IllegalStateException(local.message))
+            return if (local.ok) Result.success(Unit) else Result.failure<Unit>(IllegalStateException(local.message))
         } else {
+            val admin = DhizukuBridge.ownerComponent(context)
+            if (admin == null) return Result.failure<Unit>(IllegalStateException("Dhizuku owner component unavailable."))
             val state = if (op.granted) {
-                android.content.pm.PackageManager.PERMISSION_GRANTED
+                android.app.admin.DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED
             } else {
-                android.content.pm.PackageManager.PERMISSION_DENIED
+                android.app.admin.DevicePolicyManager.PERMISSION_GRANT_STATE_DENIED
             }
-            DhizukuBridge.setPermissionGrantState(
-                LocalOwnerOps.admin(context),
+            return DhizukuBridge.setPermissionGrantState(
+                admin,
                 op.pkg.trim(),
                 op.permission.trim(),
                 state,
                 op.userId
             )
         }
+    }
+
+    private fun ownerInstallExisting(op: PrivilegeOp.OwnerInstallExisting, provider: Provider): Result<*> {
+        if (provider == Provider.LUCIFER_OWNER) {
+            val local = LocalOwnerOps.installExistingPackage(context, op.pkg)
+            return if (local.ok) Result.success(Unit) else Result.failure<Unit>(IllegalStateException(local.message))
+        } else {
+            val admin = DhizukuBridge.ownerComponent(context)
+            if (admin == null) return Result.failure<Unit>(IllegalStateException("Dhizuku owner component unavailable."))
+            return DhizukuBridge.installExistingPackage(admin, op.pkg.trim(), op.userId)
+        }
+    }
+
+    private fun ownerUserRestriction(op: PrivilegeOp.OwnerUserRestriction, provider: Provider): Result<*> {
+        if (provider == Provider.LUCIFER_OWNER) {
+            if (!op.add) {
+                return Result.failure<Unit>(IllegalStateException("clearUserRestriction is Dhizuku-only; LocalOwnerOps supports add only."))
+            }
+            val local = LocalOwnerOps.addUserRestriction(context, op.key)
+            return if (local.ok) Result.success(Unit) else Result.failure<Unit>(IllegalStateException(local.message))
+        } else {
+            val admin = DhizukuBridge.ownerComponent(context)
+            if (admin == null) return Result.failure<Unit>(IllegalStateException("Dhizuku owner component unavailable."))
+            return DhizukuBridge.setUserRestriction(admin, op.key, op.add, op.userId)
+        }
+    }
+
+    private fun ownerLockTask(op: PrivilegeOp.OwnerLockTask, provider: Provider): Result<*> {
+        if (provider == Provider.LUCIFER_OWNER) {
+            val local = LocalOwnerOps.setLockTaskPackages(context, op.pkg, op.lockTask)
+            return if (local.ok) Result.success(Unit) else Result.failure<Unit>(IllegalStateException(local.message))
+        } else {
+            val admin = DhizukuBridge.ownerComponent(context)
+            if (admin == null) return Result.failure<Unit>(IllegalStateException("Dhizuku owner component unavailable."))
+            return DhizukuBridge.setLockTaskPackages(admin, op.pkg.trim(), op.lockTask, op.userId)
+        }
+    }
 
     /** Read-only user list, used to find or verify Lucifer's world. */
     suspend fun listUsers(): Pair<List<AndroidUser>, PrivilegeOutcome> {
