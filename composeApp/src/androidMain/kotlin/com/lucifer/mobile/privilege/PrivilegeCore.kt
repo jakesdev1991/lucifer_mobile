@@ -127,6 +127,15 @@ sealed class PrivilegeOp(val risk: Risk, val label: String) {
         val userId: Int = 0
     ) : PrivilegeOp(Risk.HIGH, "${if (granted) "grant" else "deny"} $permission for $pkg (owner)")
 
+    data class OwnerInstallExisting(val pkg: String, val userId: Int = 0) :
+        PrivilegeOp(Risk.HIGH, "install existing $pkg (owner)")
+
+    data class OwnerUserRestriction(val key: String, val add: Boolean, val userId: Int = 0) :
+        PrivilegeOp(Risk.MEDIUM, "${if (add) "add" else "clear"} restriction $key (owner)")
+
+    data class OwnerLockTask(val pkg: String, val lockTask: Boolean, val userId: Int = 0) :
+        PrivilegeOp(Risk.MEDIUM, "${if (lockTask) "lock" else "unlock"} task $pkg (owner)")
+
     data class ReadOnly(val command: String) : PrivilegeOp(Risk.LOW, "inspect: $command")
 }
 
@@ -299,6 +308,43 @@ object PrivilegeCommands {
                 )
                 !validPermission(op.permission) -> CommandPlan.refuse(
                     "That permission name is not a valid Android identifier.",
+                    Capability.DEVICE_OWNER
+                )
+                !validUser(op.userId) -> CommandPlan.refuse(
+                    "User id must be between $USER_FLOOR and $USER_CEILING.",
+                    Capability.DEVICE_OWNER
+                )
+                else -> CommandPlan.owner()
+            }
+        }
+        is PrivilegeOp.OwnerInstallExisting -> {
+            val clean = op.pkg.trim()
+            when {
+                !validPackage(clean) -> CommandPlan.refuse("Enter a valid Android package name.", Capability.DEVICE_OWNER)
+                isProtected(clean) -> CommandPlan.refuse(
+                    "$clean is protected; Lucifer will not install it.",
+                    Capability.DEVICE_OWNER
+                )
+                !validUser(op.userId) -> CommandPlan.refuse(
+                    "User id must be between $USER_FLOOR and $USER_CEILING.",
+                    Capability.DEVICE_OWNER
+                )
+                else -> CommandPlan.owner()
+            }
+        }
+        is PrivilegeOp.OwnerUserRestriction -> {
+            if (!validUser(op.userId)) {
+                CommandPlan.refuse("User id must be between $USER_FLOOR and $USER_CEILING.", Capability.DEVICE_OWNER)
+            } else {
+                CommandPlan.owner()
+            }
+        }
+        is PrivilegeOp.OwnerLockTask -> {
+            val clean = op.pkg.trim()
+            when {
+                !validPackage(clean) -> CommandPlan.refuse("Enter a valid Android package name.", Capability.DEVICE_OWNER)
+                isProtected(clean) -> CommandPlan.refuse(
+                    "$clean is protected; Lucifer will not set its lock-task state.",
                     Capability.DEVICE_OWNER
                 )
                 !validUser(op.userId) -> CommandPlan.refuse(
